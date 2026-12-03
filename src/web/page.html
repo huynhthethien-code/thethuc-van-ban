@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiểm tra thể thức văn bản</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: phòng văn thư — chính xác, nghiêm, không màu mè.
+   IDEA: tờ A4 trình ký, soi từng ô thể thức như cán bộ văn thư soát văn bản.
+   PICTURE: sơ đồ trang A4 với các ô thể thức; ô sai đỏ như dấu, ô đã sửa xanh như mực ký.
+   COLOUR and TYPE: giấy trắng, mực đen, đỏ con dấu (lỗi), xanh mực ký (đã sửa); Be Vietnam Pro + Noto Serif trên tờ giấy.
+   LAYOUT: công cụ ở trên cùng: cột điều khiển trái, tờ A4 phải; bảng lỗi bên dưới; bảng quy tắc cuối. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181b,#e9e7e2);--mute:light-dark(#5d6168,#9ea3aa);
+--line:light-dark(#d9dade,#33373d);--panel:light-dark(#f3f4f6,#1b1e22);--paper:light-dark(#ffffff,#f4f2ec);--paperInk:#1c1c1c;
+--red:light-dark(#c4161c,#ff5a5f);--blue:light-dark(#1d4fc4,#7aa2ff);--amber:light-dark(#a15c00,#f0b450);--ok:light-dark(#2f6b3a,#7fc78b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(26px,3.4vw,40px)/1.08 "Be Vietnam Pro",sans-serif;margin:0 0 6px;text-wrap:balance;letter-spacing:-.01em}
+h2{font:600 22px/1.2 "Be Vietnam Pro",sans-serif;margin:0 0 12px}
+.sub{color:var(--mute);margin:0;max-width:70ch}
+.top{border-bottom:3px double var(--line);padding-bottom:18px}
+.work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(18px,3vw,40px);max-width:1240px;margin:0 auto}
+@media(max-width:860px){.work{grid-template-columns:minmax(0,1fr)}}
+.drop{display:block;border:2px dashed var(--line);border-radius:10px;padding:26px 18px;text-align:center;cursor:pointer;background:var(--panel);transition:border-color .15s}
+.drop:hover,.drop.over{border-color:var(--blue)}
+.drop strong{display:block;font-size:18px;margin-bottom:4px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:3px solid var(--blue);outline-offset:2px}
+.small{font-size:14px;color:var(--mute)}
+fieldset{border:0;padding:0;margin:18px 0 0}
+legend{font-weight:600;font-size:14px;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{flex:1 1 auto;text-align:center;padding:10px 12px;min-height:44px;cursor:pointer;font-size:15px;border-right:1px solid var(--line)}
+.seg label:last-child{border-right:0}
+.seg input{position:absolute;opacity:0}
+.seg input:checked+span{font-weight:700}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.seg label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:-3px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.files{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.files li{border-bottom:1px solid var(--line)}
+.files button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;width:100%;padding:10px 6px;cursor:pointer;min-height:44px}
+.files button:focus-visible{outline:3px solid var(--blue)}
+.files li.on button{background:var(--panel);box-shadow:inset 3px 0 0 var(--ink)}
+.fn{font-weight:600;overflow-wrap:anywhere}
+.cnt{font-size:13px;white-space:nowrap;text-align:right}
+.meta{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.e{color:var(--red)}.w{color:var(--amber)}.f{color:var(--blue)}
+.btn{font:600 15px "Be Vietnam Pro",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sheetwrap{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:start}
+@media(max-width:600px){.sheetwrap{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:light-dark(#e9eaed,#0b0c0e);border-radius:10px;padding:14px}
+.sheet svg{display:block;width:100%;height:auto;max-height:72vh;filter:drop-shadow(0 6px 14px rgba(0,0,0,.18))}
+.sheet svg .box{cursor:pointer}
+.sheet svg .box:focus-visible rect{stroke-width:1.2}
+.stats{display:grid;gap:10px}
+.stat{border-top:1px solid var(--line);padding-top:8px}
+.stat b{display:block;font-size:clamp(28px,4vw,40px);line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--mute)}
+.regime{font-size:14px;padding:8px 10px;border-left:3px solid var(--ink);background:var(--panel)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border:2px solid;border-radius:2px;vertical-align:-2px;margin-right:5px}
+.issues{max-width:1240px;margin:0 auto}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.chip{font:500 14px "Be Vietnam Pro";min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 8px}
+td{border-bottom:1px solid var(--line);padding:10px 8px;vertical-align:top}
+td.sev{white-space:nowrap;font-weight:600}
+td .ex{display:block;font-size:13px;color:var(--mute);font-family:"Noto Serif",serif;margin-top:2px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:4px;border:1px solid currentColor;white-space:nowrap}
+tr.hl td{background:light-dark(#fff6d6,#2a2510)}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:18px;min-height:44px;display:flex;align-items:center}
+.scroll{overflow-x:auto}
+.rules td,.rules th{font-size:14px}
+.note{font-size:14px;color:var(--mute);max-width:80ch}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.busy{font-size:14px;color:var(--blue);min-height:22px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>Kiểm tra thể thức văn bản</h1>
+  <p class="sub">Soát và tự sửa biểu mẫu theo Nghị định 30/2020/NĐ-CP (văn bản hành chính) và Hướng dẫn 05-HD/VPTW ngày 27/5/2026 (văn bản của Đảng). File được xử lý ngay trên trình duyệt, không gửi lên máy chủ.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="work">
+  <div>
+    <label class="drop" id="drop">
+      <input type="file" id="pick" accept=".docx,.pdf,.doc" multiple>
+      <strong>Thả file Word hoặc PDF vào đây</strong>
+      <span class="small">hoặc bấm để chọn · nhận nhiều file một lúc · .docx sửa được, .pdf chỉ kiểm tra</span>
+    </label>
+    <fieldset>
+      <legend>Bộ quy tắc</legend>
+      <div class="seg" role="radiogroup">
+        <label><input type="radio" name="rg" value="auto" checked><span>Tự nhận diện</span></label>
+        <label><input type="radio" name="rg" value="nd30"><span>NĐ 30/2020</span></label>
+        <label><input type="radio" name="rg" value="hd05"><span>HD 05-HD/VPTW</span></label>
+      </div>
+    </fieldset>
+    <label class="chk"><input type="checkbox" id="fix" checked> Tự sửa phần kỹ thuật (phông, cỡ, kiểu chữ, lề, giãn dòng, số 0, số trang)</label>
+    <div class="acts">
+      <button class="btn ghost" id="sample" type="button">Thử với văn bản mẫu có lỗi</button>
+      <button class="btn ghost" id="clear" type="button" disabled>Xoá danh sách</button>
+    </div>
+    <div class="busy" id="busy" aria-live="polite"></div>
+    <ul class="files" id="files"></ul>
+  </div>
+
+  <div>
+    <div class="sheetwrap">
+      <div class="sheet"><svg id="map" viewBox="0 0 210 297" role="img" aria-label="Sơ đồ các thành phần thể thức trên trang A4"></svg>
+        <div class="legend"><span><i style="border-color:var(--red)"></i>Sai, cần sửa tay</span><span><i style="border-color:var(--blue)"></i>Đã tự sửa</span><span><i style="border-color:var(--amber)"></i>Cảnh báo</span><span><i style="border-color:var(--ok)"></i>Đạt</span><span><i style="border-color:var(--mute);border-style:dashed"></i>Không thấy</span></div>
+      </div>
+      <div class="stats" id="stats">
+        <div class="regime" id="regime">Chưa có file</div>
+        <div class="stat"><b class="e" id="sE">–</b><span>lỗi còn phải sửa tay</span></div>
+        <div class="stat"><b class="f" id="sF">–</b><span>lỗi đã tự sửa</span></div>
+        <div class="stat"><b class="w" id="sW">–</b><span>cảnh báo cần xem lại</span></div>
+        <button class="btn" id="dl" type="button" disabled>Tải file đã sửa (.docx)</button>
+        <button class="btn ghost" id="csv" type="button" disabled>Tải báo cáo (.csv)</button>
+        <button class="btn ghost" id="copy" type="button" disabled>Sao chép báo cáo</button>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="issues">
+  <h2 id="ih">Danh sách lỗi</h2>
+  <div class="filters" id="filters">
+    <button class="chip" aria-pressed="true" data-f="all">Tất cả</button>
+    <button class="chip" aria-pressed="false" data-f="error">Lỗi</button>
+    <button class="chip" aria-pressed="false" data-f="warn">Cảnh báo</button>
+    <button class="chip" aria-pressed="false" data-f="todo">Còn phải sửa tay</button>
+    <button class="chip" aria-pressed="false" data-f="info">Thông tin</button>
+  </div>
+  <div id="tbl"><div class="empty">Chọn một file để xem kết quả kiểm tra.</div></div>
+</div></section>
+
+<section class="band"><div class="issues">
+  <details id="rulesBox"><summary>Bảng quy tắc đang áp dụng (NĐ 30 và HD 05)</summary><div class="scroll" id="rules"></div>
+  <p class="note">Nguồn: Phụ lục I Nghị định 30/2020/NĐ-CP; Hướng dẫn 05-HD/VPTW ngày 27/5/2026 của Văn phòng Trung ương Đảng (thay Hướng dẫn 36-HD/VPTW). Tool nhận diện thành phần theo nội dung chữ (Quốc hiệu, "Số:", "ngày … tháng … năm", tên loại, "Nơi nhận:"…). Mẫu có bố cục lạ có thể bị nhận diện sai, nên người phụ trách văn thư cần xem lại trước khi phát hành. Tool không kiểm tra chữ ký, con dấu, đường kẻ dưới Quốc hiệu và vị trí từng ô theo milimét.</p>
+  </details>
+</div></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>/*CORE*/</script>
+<script>
+{
+const SAMPLE = "/*SAMPLE*/";
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state = {files: [], cur: -1, filter: 'all', focus: null};
+let dlNS = null;
+if (window.claude && window.claude.use) window.claude.use('downloads').then(n => { dlNS = n; }).catch(() => {});
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+
+let pdfReady = null;
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Không tải được thư viện đọc PDF')); document.head.appendChild(s); }); }
+function ensurePdf() {
+  if (!pdfReady) pdfReady = (async () => {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  })();
+  return pdfReady;
+}
+
+const regimeSel = () => document.querySelector('input[name=rg]:checked').value;
+
+async function runFile(entry) {
+  entry.status = 'đang kiểm tra…'; renderFiles();
+  try {
+    const buf = entry.buf.slice(0);
+    let r;
+    if (/\.pdf$/i.test(entry.name)) { await ensurePdf(); r = await TheThuc.analyzePdf(new Uint8Array(buf), {regime: regimeSel()}); }
+    else r = await TheThuc.analyzeDocx(buf, {regime: regimeSel(), fix: $('#fix').checked});
+    entry.res = r; entry.status = ''; entry.err = null;
+  } catch (e) { entry.err = e.message || String(e); entry.res = null; entry.status = ''; }
+}
+
+async function addFiles(list) {
+  const arr = [...list];
+  for (const f of arr) {
+    if (/\.doc$/i.test(f.name)) { state.files.push({name: f.name, err: 'File .doc đời cũ: mở bằng Word và lưu lại thành .docx rồi kiểm tra.', res: null}); continue; }
+    if (!/\.(docx|pdf)$/i.test(f.name)) { toast('Bỏ qua ' + f.name + ': chỉ nhận .docx và .pdf'); continue; }
+    state.files.push({name: f.name, buf: await f.arrayBuffer(), res: null});
+  }
+  $('#busy').textContent = 'Đang kiểm tra ' + arr.length + ' file…';
+  for (const e of state.files) if (!e.res && !e.err && e.buf) await runFile(e);
+  $('#busy').textContent = '';
+  if (state.cur < 0 || state.cur >= state.files.length) state.cur = state.files.length - 1;
+  else state.cur = state.files.length - 1;
+  renderAll();
+}
+
+async function rerunAll() {
+  if (!state.files.length) return;
+  $('#busy').textContent = 'Đang kiểm tra lại…';
+  for (const e of state.files) if (e.buf) await runFile(e);
+  $('#busy').textContent = '';
+  renderAll();
+}
+
+function counts(r) {
+  const is = r ? r.issues : [];
+  return {e: is.filter(i => i.sev === 'error' && !i.fixed).length, f: is.filter(i => i.fixed).length, w: is.filter(i => i.sev === 'warn' && !i.fixed).length};
+}
+
+function renderFiles() {
+  $('#clear').disabled = !state.files.length;
+  $('#files').innerHTML = state.files.map((f, i) => {
+    const c = counts(f.res);
+    const right = f.err ? '<span class="e">không đọc được</span>' : f.status ? esc(f.status) : '<span class="e">' + c.e + ' lỗi</span> · <span class="f">' + c.f + ' đã sửa</span> · <span class="w">' + c.w + ' c.báo</span>';
+    const meta = f.err ? esc(f.err) : f.res ? (f.res.regime === 'hd05' ? 'Văn bản Đảng · HD 05' : 'Văn bản hành chính · NĐ 30') + (f.res.out ? '' : ' · chỉ kiểm tra') : '';
+    return '<li class="' + (i === state.cur ? 'on' : '') + '"><button type="button" data-i="' + i + '"><span class="fn">' + esc(f.name) + '</span><span class="cnt">' + right + '</span><span class="meta">' + meta + '</span></button></li>';
+  }).join('');
+}
+
+/* ---- sơ đồ trang A4 ---- */
+const LAYOUT = {
+  nd30: [
+    ['qh', 'Quốc hiệu, Tiêu ngữ', 104, 18, 91, 13, ['qh', 'tn']],
+    ['org', 'Tên cơ quan', 30, 18, 70, 13, ['cqcq', 'cqbh']],
+    ['so', 'Số, ký hiệu', 30, 33, 70, 7, ['so']],
+    ['ng', 'Địa danh, ngày tháng', 104, 33, 91, 7, ['ng']],
+    ['vv', 'Trích yếu công văn', 30, 42, 70, 8, ['vv']],
+    ['tl', 'Tên loại văn bản', 62, 54, 101, 8, ['tl']],
+    ['ty', 'Trích yếu nội dung', 62, 64, 101, 7, ['ty']],
+    ['body', 'Nội dung', 30, 76, 165, 124, ['body', 'cc', 'kg', 'dieu', 'chuong']],
+    ['nn', 'Nơi nhận', 30, 208, 68, 34, ['nn', 'nnl']],
+    ['sig', 'Quyền hạn, chức vụ, họ tên', 108, 208, 87, 34, ['qhan', 'cv', 'ht']],
+    ['page', 'Số trang', 93, 7, 24, 7, ['page']]
+  ],
+  hd05: [
+    ['qh', 'ĐẢNG CỘNG SẢN VIỆT NAM', 104, 18, 91, 9, ['td']],
+    ['org', 'Tên cơ quan  *', 30, 18, 70, 15, ['cqcq', 'cqbh']],
+    ['so', 'Số, ký hiệu', 30, 35, 70, 7, ['so']],
+    ['ng', 'Địa danh, ngày tháng', 104, 30, 91, 7, ['ng']],
+    ['vv', 'Trích yếu công văn', 30, 44, 70, 8, ['vv']],
+    ['tl', 'Tên loại văn bản', 62, 56, 101, 8, ['tl']],
+    ['ty', 'Trích yếu  -----', 62, 66, 101, 7, ['ty']],
+    ['body', 'Nội dung', 30, 78, 165, 122, ['body', 'kg', 'dieu', 'chuong']],
+    ['nn', 'Nơi nhận', 30, 208, 68, 34, ['nn', 'nnl']],
+    ['sig', 'Quyền hạn, chức vụ, họ tên', 108, 208, 87, 34, ['qhan', 'cv', 'ht']],
+    ['page', 'Số trang', 93, 7, 24, 7, ['page']]
+  ]
+};
+function labelKeys(regime) {
+  const R = TheThuc.RULES[regime].el; const m = {};
+  for (const [k, v] of Object.entries(R)) m[v.label] = k;
+  Object.assign(m, {'Tiêu ngữ': 'tn', 'Tiêu đề': 'td', 'Số, ký hiệu': 'so', 'Địa danh, ngày tháng': 'ng', 'Nội dung': 'body', 'Danh sách nơi nhận': 'nnl', 'Nơi nhận': 'nn', 'Họ tên người ký': 'ht', 'Quyền hạn người ký': 'qhan', 'Số trang': 'page', 'Tên cơ quan ban hành': 'cqbh', 'Trích yếu nội dung': 'ty', 'Tên loại / trích yếu': 'tl', 'Khổ giấy': 'frame', 'Định lề trang': 'frame', 'Phông chữ': 'frame', 'Màu chữ': 'frame'});
+  return m;
+}
+function boxState(r, keys) {
+  if (!r) return 'none';
+  const lk = labelKeys(r.regime);
+  const its = r.issues.filter(i => keys.includes(lk[i.el]));
+  const missing = its.some(i => /Không tìm thấy/.test(i.msg)) && !keys.some(k => r.found[k]);
+  if (its.some(i => i.sev === 'error' && !i.fixed)) return 'e';
+  if (missing) return 'miss';
+  if (its.some(i => i.sev === 'warn' && !i.fixed)) return 'w';
+  if (its.some(i => i.fixed)) return 'f';
+  if (keys.some(k => r.found[k]) || keys.includes('page')) return 'ok';
+  return 'none';
+}
+const COL = {e: 'var(--red)', f: 'var(--blue)', w: 'var(--amber)', ok: 'var(--ok)', miss: '#8a8f96', none: '#b9bcc2'};
+function renderMap() {
+  const f = state.files[state.cur]; const r = f && f.res; const regime = r ? r.regime : 'nd30';
+  const frameSt = boxState(r, ['frame']);
+  let s = '<rect x="0" y="0" width="210" height="297" fill="var(--paper)"/>';
+  s += '<rect x="30" y="20" width="165" height="257" fill="none" stroke="' + COL[frameSt] + '" stroke-width="0.5" stroke-dasharray="2 1.5"/>';
+  s += '<text x="30" y="290" font-size="4" fill="#6b6f76" font-family="Be Vietnam Pro">Vùng trình bày · lề ' + (regime === 'hd05' ? '20 / 20 / 30 / 15 mm' : 'trên, dưới 20–25 · trái 30–35 · phải 15–20 mm') + '</text>';
+  for (const [id, lab, x, y, w, h, keys] of LAYOUT[regime]) {
+    const st = boxState(r, keys); const c = COL[st];
+    const dash = st === 'miss' || st === 'none' ? ' stroke-dasharray="1.6 1.2"' : '';
+    const fill = st === 'e' ? 'rgba(196,22,28,.09)' : st === 'f' ? 'rgba(29,79,196,.08)' : st === 'w' ? 'rgba(161,92,0,.08)' : 'transparent';
+    let inner = '';
+    if (id === 'body') for (let ly = y + 12; ly < y + h - 4; ly += 6) inner += '<line x1="' + (x + (ly === y + 12 ? 10 : 4)) + '" x2="' + (x + w - 4) + '" y1="' + ly + '" y2="' + ly + '" stroke="#d5d6da" stroke-width="1.6" stroke-linecap="round"/>';
+    if (id === 'qh' && regime === 'nd30') inner += '<line x1="' + (x + 22) + '" x2="' + (x + w - 22) + '" y1="' + (y + h - 1.6) + '" y2="' + (y + h - 1.6) + '" stroke="#1c1c1c" stroke-width=".35"/>';
+    const sel = state.focus === id ? ' stroke-width="1"' : ' stroke-width=".55"';
+    s += '<g class="box" tabindex="0" role="button" data-id="' + id + '" aria-label="' + esc(lab) + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.2" fill="' + fill + '" stroke="' + c + '"' + sel + dash + '/>' + inner +
+      '<text x="' + (x + w / 2) + '" y="' + (y + Math.min(h / 2, 7) + 1.6) + '" text-anchor="middle" font-size="' + (w < 40 ? 4.2 : 5.4) + '" font-family="Noto Serif,serif" font-weight="700" fill="' + (st === 'none' ? '#8a8f96' : '#1c1c1c') + '" style="paint-order:stroke" stroke="var(--paper)" stroke-width="1.2">' + esc(lab) + '</text></g>';
+  }
+  $('#map').innerHTML = s;
+}
+
+function renderStats() {
+  const f = state.files[state.cur]; const r = f && f.res;
+  if (!r) { $('#regime').textContent = f && f.err ? f.err : 'Chưa có file'; ['#sE', '#sF', '#sW'].forEach(k => $(k).textContent = '–'); $('#dl').disabled = $('#csv').disabled = $('#copy').disabled = true; return; }
+  const c = counts(r);
+  $('#regime').innerHTML = '<b>' + esc(r.rules) + '</b><br>' + (r.detected ? 'nhận diện tự động' : 'chọn thủ công hoặc không nhận diện được');
+  $('#sE').textContent = c.e; $('#sF').textContent = c.f; $('#sW').textContent = c.w;
+  $('#dl').disabled = !r.out; $('#csv').disabled = $('#copy').disabled = false;
+}
+
+function renderTable() {
+  const f = state.files[state.cur]; const r = f && f.res;
+  if (!r) { $('#tbl').innerHTML = '<div class="empty">' + (f && f.err ? esc(f.err) : 'Chọn một file để xem kết quả kiểm tra.') + '</div>'; $('#ih').textContent = 'Danh sách lỗi'; return; }
+  const lk = labelKeys(r.regime); const lay = LAYOUT[r.regime].find(l => l[0] === state.focus);
+  let rows = r.issues.filter(i => state.filter === 'all' || (state.filter === 'todo' ? !i.fixed && i.sev !== 'info' : i.sev === state.filter));
+  if (lay) rows = rows.filter(i => lay[6].includes(lk[i.el]) || (lay[0] === 'org' && /cơ quan/i.test(i.el)));
+  $('#ih').textContent = 'Danh sách lỗi · ' + f.name + (lay ? ' · ' + lay[1] : '');
+  if (!rows.length) { $('#tbl').innerHTML = '<div class="empty">' + (r.issues.length ? 'Không có mục nào khớp bộ lọc.' + (lay ? ' Bấm lại ô trên sơ đồ để bỏ lọc.' : '') : 'Không phát hiện lỗi thể thức.') + '</div>'; return; }
+  const sevTxt = {error: '<span class="e">Lỗi</span>', warn: '<span class="w">Cảnh báo</span>', info: '<span class="small">Thông tin</span>'};
+  $('#tbl').innerHTML = '<table class="stack"><thead><tr><th>Mức</th><th>Thành phần</th><th>Vấn đề</th><th>Hiện tại</th><th>Yêu cầu</th><th>Xử lý</th></tr></thead><tbody>' +
+    rows.map(i => '<tr><td class="sev">' + sevTxt[i.sev] + '</td><td>' + esc(i.el) + '</td><td>' + esc(i.msg) + (i.count > 1 ? ' <span class="small">(' + i.count + ' chỗ)</span>' : '') + (i.sample ? '<span class="ex">“' + esc(i.sample) + '”</span>' : '') + '</td><td>' + esc(i.cur) + '</td><td>' + esc(i.req) + '<span class="ex">' + esc(i.ref) + '</span></td><td>' + (i.fixed ? '<span class="tag f">Đã tự sửa</span>' : i.sev === 'info' ? '' : '<span class="tag e">Sửa tay</span>') + '</td></tr>').join('') + '</tbody></table>';
+}
+
+function renderRules() {
+  const A = TheThuc.RULES.nd30, B = TheThuc.RULES.hd05;
+  const keys = ['qh', 'td', 'tn', 'cqcq', 'cqbh', 'so', 'ng', 'tl', 'ty', 'vv', 'cc', 'kg', 'body', 'dieu', 'qhan', 'cv', 'ht', 'nn', 'nnl', 'page'];
+  const d = e => !e ? '—' : (e.size[0] === e.size[1] ? e.size[0] : e.size[0] + '–' + e.size[1]) + 'pt' + (e.caps ? ', in hoa' : '') + (e.b === true ? ', đậm' : e.b === false ? ', không đậm' : '') + (e.i === true ? ', nghiêng' : e.i === false ? ', đứng' : '') + (e.u ? ', gạch chân' : '');
+  const m = r => ['top', 'bottom', 'left', 'right'].map(k => r.margins[k][0] === r.margins[k][1] ? r.margins[k][0] : r.margins[k].join('–')).join(' / ') + ' mm';
+  let h = '<table><thead><tr><th>Thành phần</th><th>NĐ 30/2020 (hành chính)</th><th>HD 05-HD/VPTW (Đảng)</th></tr></thead><tbody>';
+  h += '<tr><td>Khổ giấy, phông</td><td>A4, Times New Roman, màu đen</td><td>A4, Times New Roman, màu đen</td></tr>';
+  h += '<tr><td>Lề trên / dưới / trái / phải</td><td>' + m(A) + '</td><td>' + m(B) + '</td></tr>';
+  h += '<tr><td>Giãn dòng nội dung</td><td>từ đơn đến 1,5 lines</td><td>Exactly 18–22pt</td></tr>';
+  h += '<tr><td>Lùi đầu dòng; cách đoạn</td><td>1 cm hoặc 1,27 cm; ≥ 6pt</td><td>khoảng 10 mm; ≥ 6pt</td></tr>';
+  h += '<tr><td>Ghi số, ký hiệu</td><td>Số: 05/QĐ-UBND</td><td>Số 06-CT/TU</td></tr>';
+  h += '<tr><td>Ngày tháng</td><td>ngày &lt; 10 và tháng 1, 2 thêm số 0</td><td>ngày &lt; 10 và tháng &lt; 3 thêm số 0</td></tr>';
+  h += '<tr><td>Quyền hạn ký</td><td>TM., KT., TL., TUQ., Q.</td><td>T/M, K/T, T/L</td></tr>';
+  for (const k of keys) { const a = A.el[k], b = B.el[k]; if (!a && !b) continue; h += '<tr><td>' + esc((a || b).label) + '</td><td>' + d(a) + '</td><td>' + d(b) + '</td></tr>'; }
+  $('#rules').innerHTML = h + '</tbody></table>';
+}
+
+function renderAll() { renderFiles(); renderMap(); renderStats(); renderTable(); }
+
+function reportCsv(f) {
+  const r = f.res; const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const head = ['File', 'Bộ quy tắc', 'Mức', 'Thành phần', 'Vấn đề', 'Số chỗ', 'Hiện tại', 'Yêu cầu', 'Căn cứ', 'Xử lý', 'Trích đoạn'];
+  const sev = {error: 'Lỗi', warn: 'Cảnh báo', info: 'Thông tin'};
+  return '﻿' + [head.map(q).join(',')].concat(r.issues.map(i => [f.name, r.rules, sev[i.sev], i.el, i.msg, i.count, i.cur, i.req, i.ref, i.fixed ? 'Đã tự sửa' : (i.sev === 'info' ? '' : 'Sửa tay'), i.sample].map(q).join(','))).join('\r\n');
+}
+function reportText(f) {
+  const r = f.res; const c = counts(r);
+  return 'Kết quả kiểm tra thể thức: ' + f.name + '\nBộ quy tắc: ' + r.rules + '\nLỗi còn phải sửa tay: ' + c.e + ' · Đã tự sửa: ' + c.f + ' · Cảnh báo: ' + c.w + '\n\n' +
+    r.issues.filter(i => i.sev !== 'info').map((i, n) => (n + 1) + '. [' + (i.fixed ? 'Đã sửa' : i.sev === 'error' ? 'Lỗi' : 'Cảnh báo') + '] ' + i.el + ': ' + i.msg + ' (hiện tại: ' + i.cur + '; yêu cầu: ' + i.req + ')').join('\n');
+}
+async function save(name, data) {
+  if (dlNS) {
+    try { await dlNS.save({filename: name, data}); toast('Đã lưu ' + name); return; }
+    catch (e) { if (e && e.code === 'declined') return; if (e && e.code === 'rate_limited') { toast('Đang có hộp thoại lưu mở, thử lại sau.'); return; } }
+  }
+  try {
+    const blob = data instanceof Blob ? data : new Blob([data]);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  } catch (e) { toast('Trình duyệt này không cho tải file.'); }
+}
+const baseName = n => n.replace(/\.(docx|pdf)$/i, '');
+
+/* ---- sự kiện ---- */
+$('#pick').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); });
+$('#files').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; state.cur = +b.dataset.i; state.focus = null; renderAll(); });
+$('#filters').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; state.filter = b.dataset.f; document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); renderTable(); });
+const pickBox = g => { const id = g.dataset.id; state.focus = state.focus === id ? null : id; renderMap(); renderTable(); };
+$('#map').addEventListener('click', e => { const g = e.target.closest('.box'); if (g) pickBox(g); });
+$('#map').addEventListener('keydown', e => { const g = e.target.closest('.box'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickBox(g); } });
+document.querySelectorAll('input[name=rg]').forEach(r => r.addEventListener('change', rerunAll));
+$('#fix').addEventListener('change', rerunAll);
+$('#clear').addEventListener('click', () => { state.files = []; state.cur = -1; state.focus = null; renderAll(); });
+$('#sample').addEventListener('click', () => {
+  const bin = atob(SAMPLE); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  addFiles([new File([u], 'mau_quyet_dinh_co_loi.docx')]);
+});
+$('#dl').addEventListener('click', () => { const f = state.files[state.cur]; if (f && f.res && f.res.out) save(baseName(f.name) + '_dung-the-thuc.docx', new Blob([f.res.out])); });
+$('#csv').addEventListener('click', () => { const f = state.files[state.cur]; if (f && f.res) save(baseName(f.name) + '_bao-cao-the-thuc.csv', reportCsv(f)); });
+$('#copy').addEventListener('click', async () => { const f = state.files[state.cur]; if (!f || !f.res) return; try { await navigator.clipboard.writeText(reportText(f)); toast('Đã sao chép báo cáo'); } catch (e) { toast('Không sao chép được, hãy dùng nút tải CSV.'); } });
+
+renderRules(); renderAll();
+}
+</script>
+</body>
+</html>

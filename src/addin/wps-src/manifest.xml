@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<JsPlugin>
+  <ApiVersion>1.0.0</ApiVersion>
+  <Name>thethuc</Name>
+  <Description>Kiểm tra và tự sửa thể thức văn bản theo NĐ 30/2020/NĐ-CP và HD 05-HD/VPTW.</Description>
+</JsPlugin>

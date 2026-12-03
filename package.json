@@ -1,0 +1,16 @@
+{
+  "name": "thethuc-van-ban",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kiểm tra và tự sửa thể thức văn bản theo NĐ 30/2020/NĐ-CP và HD 05-HD/VPTW",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "node src/tests/run.js src/tests/samples/*.docx && node src/tests/runom.js src/tests/samples/*.docx"
+  },
+  "devDependencies": {
+    "@xmldom/xmldom": "^0.8.10",
+    "esbuild": "0.24.0",
+    "jszip": "3.10.1",
+    "pdfjs-dist": "3.11.174"
+  }
+}

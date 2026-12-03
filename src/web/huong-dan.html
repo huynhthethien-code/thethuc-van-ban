@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài add-in thể thức</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#16181b,#e9e7e2);--mute:light-dark(#5d6168,#9ea3aa);--line:light-dark(#d9dade,#33373d);--panel:light-dark(#f3f4f6,#1b1e22);--red:light-dark(#c4161c,#ff5a5f);--blue:light-dark(#1d4fc4,#7aa2ff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+header{border-bottom:3px double var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-size:clamp(26px,3.6vw,38px);line-height:1.1;margin:0 0 8px}
+h2{font-size:22px;margin:36px 0 10px}
+h3{font-size:17px;margin:22px 0 6px}
+p,li{max-width:70ch}
+a{color:var(--blue)}
+.sub{color:var(--mute);margin:0}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.note{background:var(--panel);border-left:3px solid var(--ink);padding:10px 14px;font-size:15px}
+code{background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+ol li,ul li{margin:4px 0}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>Cài add-in kiểm tra thể thức cho Word và WPS</h1>
+  <p class="sub">Soát và tự sửa thể thức theo Nghị định 30/2020/NĐ-CP và Hướng dẫn 05-HD/VPTW ngày 27/5/2026. <a href="./">Mở bản web</a> nếu không cần cài.</p>
+</header>
+
+<h2>WPS Office</h2>
+<div class="dl"><a class="btn" href="downloads/thethuc-wps-addin.zip">Tải gói cài WPS (.zip)</a></div>
+<h3>Windows</h3>
+<ol>
+  <li>Lưu văn bản đang mở và <b>thoát hẳn WPS</b>.</li>
+  <li>Giải nén gói, bấm đúp <code>install.bat</code>.</li>
+  <li>Mở WPS Writer, chọn tab <b>Thể thức VB</b>, bấm <b>Kiểm tra thể thức</b>.</li>
+</ol>
+<p>Gỡ cài đặt: bấm đúp <code>uninstall.bat</code>.</p>
+<h3>macOS / Linux</h3>
+<p>Thoát WPS, mở Terminal trong thư mục vừa giải nén, chạy <code>bash install.sh</code>. Gỡ: <code>bash install.sh --uninstall</code>.</p>
+<p class="note">Cần WPS 2019 trở lên có hỗ trợ JS add-in. Một số bản WPS quốc tế có thể không có tính năng này.</p>
+
+<h2>Microsoft Word</h2>
+<div class="dl"><a class="btn" href="downloads/manifest.xml" download>Tải manifest.xml</a></div>
+<p>Add-in chạy từ địa chỉ <code>{{BASE}}/thethuc/</code>, nên không cần dựng máy chủ riêng. Chọn một cách cài:</p>
+<h3>Cả công ty (Microsoft 365, nên chọn)</h3>
+<p>Quản trị viên vào Microsoft 365 admin center, mục <i>Integrated apps</i>, chọn <i>Upload custom apps</i>, tải <code>manifest.xml</code> lên và chọn người dùng. Nút <b>Kiểm tra thể thức</b> sẽ tự hiện trên tab Home của mọi người.</p>
+<h3>Word trên Windows (từng máy)</h3>
+<ol>
+  <li>Đặt <code>manifest.xml</code> vào một thư mục chia sẻ mạng, ví dụ <code>\\may-chu\addin</code>.</li>
+  <li>Trong Word: <i>File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs</i>, thêm đường dẫn thư mục đó, tick <i>Show in Menu</i>, mở lại Word.</li>
+  <li>Vào <i>Add-ins → My Add-ins → Shared Folder</i>, chọn <b>Kiểm tra thể thức văn bản</b>.</li>
+</ol>
+<h3>Word trên Mac</h3>
+<p>Chép <code>manifest.xml</code> vào <code>~/Library/Containers/com.microsoft.Word/Data/Documents/wef/</code> (tạo thư mục nếu chưa có), mở lại Word, vào <i>Add-ins → My Add-ins</i>.</p>
+<h3>Word trên web</h3>
+<p>Vào <i>Add-ins → Upload My Add-in</i>, chọn <code>manifest.xml</code>.</p>
+<p class="note">Cần Microsoft 365 hoặc Office 2021 trở lên. Office 2016/2019 bản cài vĩnh viễn trên Windows không chạy được add-in này. Tên menu có thể khác đôi chút tùy phiên bản.</p>
+
+<h2>Cách dùng</h2>
+<ol>
+  <li>Mở văn bản, bấm <b>Kiểm tra thể thức</b>, chọn loại văn bản hoặc để tự nhận diện, bấm <b>Kiểm tra</b>.</li>
+  <li>Bấm <b>Tự sửa N lỗi</b> để sửa phông, cỡ chữ, kiểu chữ, lề, giãn dòng, số 0, số trang. Hoàn tác bằng Ctrl+Z.</li>
+  <li>Các mục ghi <b>Sửa tay</b> cần người soạn sửa. Bấm vào từng mục để nhảy tới đoạn đó.</li>
+</ol>
+<p class="note">Văn bản được xử lý ngay trên máy người dùng, không gửi đi đâu. Tool nhận diện các thành phần dựa vào chữ trong văn bản, nên cán bộ văn thư cần xem lại trước khi phát hành.</p>
+</div></body>
+</html>

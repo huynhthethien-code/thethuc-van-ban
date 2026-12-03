@@ -1,0 +1,20 @@
+const fs=require('fs');const JSZip=require('jszip');const {DOMParser,XMLSerializer}=require('@xmldom/xmldom');
+const core=require('../core.js');const {makeDoc}=require('./mockom.js');
+const show=r=>r.issues.map(i=>`[${i.sev}]${i.fixed?'[FIX]':''} ${i.el}: ${i.msg}${i.bi!=null?' #'+i.bi:''}`).join('\n');
+(async()=>{for(const f of process.argv.slice(2)){
+ const model=await core._docxModel(fs.readFileSync(f),{JSZip,DOMParser});
+ const doc=makeDoc(model);
+ const dry=core.analyzeOM(doc,{regime:'auto',fix:true,dry:true});
+ const dx=await core.analyzeDocx(fs.readFileSync(f),{regime:'auto',fix:true},{JSZip,DOMParser,XMLSerializer});
+ const k=r=>new Set(r.issues.map(i=>i.el+'|'+i.msg+'|'+i.fixed));
+ const a=k(dry),b=k(dx);
+ console.log('\n=== '+f+' regime '+dry.regime+' / docx '+dx.regime);
+ console.log('chỉ OM có:',[...a].filter(x=>!b.has(x)));
+ console.log('chỉ DOCX có:',[...b].filter(x=>!a.has(x)));
+ const before=doc.chars.map(c=>c.ch).join('');
+ const dry2=core.analyzeOM(doc,{fix:true,dry:true}); if(doc.chars.map(c=>c.ch).join('')!==before) console.log('!! dry đã sửa văn bản');
+ const fx=core.analyzeOM(doc,{regime:'auto',fix:true}); console.log('ops',fx.ops);
+ const after=core.analyzeOM(doc,{regime:'auto',fix:false});
+ console.log('-- sau sửa còn:\n'+after.issues.filter(i=>i.sev!=='info').map(i=>'  '+i.sev+' '+i.el+': '+i.msg).join('\n'));
+ console.log('-- text đầu:',doc.chars.map(c=>c.ch).join('').split('\r').slice(0,8).join(' | '));
+}})().catch(e=>{console.error(e);process.exit(1)});

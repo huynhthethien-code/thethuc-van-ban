@@ -1,0 +1,14 @@
+<customUI xmlns="http://schemas.microsoft.com/office/2006/01/customui" onLoad="OnAddinLoad">
+  <ribbon startFromScratch="false">
+    <tabs>
+      <tab id="theThucTab" label="Thể thức VB">
+        <group id="grpTheThuc" label="Thể thức văn bản">
+          <button id="btnTheThuc" label="Kiểm tra thể thức"
+                  onAction="OnAction" getImage="GetImage"
+                  getScreentip="GetScreentip" getSupertip="GetSupertip"
+                  size="large" visible="true"/>
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

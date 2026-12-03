@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thể thức văn bản</title>
+<!--HEAD-->
+<style>
+:root{--ink:#16181b;--mute:#5d6168;--line:#dcdde1;--panel:#f3f4f6;--red:#c4161c;--blue:#1d4fc4;--amber:#a15c00;--ok:#2f6b3a;--bg:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI","Be Vietnam Pro",system-ui,-apple-system,sans-serif}
+header{padding:14px 14px 10px;border-bottom:3px double var(--line)}
+h1{font-size:17px;margin:0 0 2px;font-weight:700}
+.sub{font-size:12px;color:var(--mute);margin:0}
+.ctl{padding:12px 14px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+select{font:inherit;font-size:14px;min-height:36px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 14px "Segoe UI",system-ui,sans-serif;min-height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;flex:1 1 auto}
+button.ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+button.fix{background:var(--blue);border-color:var(--blue)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.msg{font-size:13px;min-height:18px;color:var(--blue)}
+.msg.err{color:var(--red)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.sum div{border-top:2px solid var(--line);padding-top:4px}
+.sum b{display:block;font-size:24px;line-height:1.05;font-variant-numeric:tabular-nums}
+.sum span{font-size:11.5px;color:var(--mute)}
+.e{color:var(--red)}.f{color:var(--blue)}.w{color:var(--amber)}
+.rg{padding:8px 14px;font-size:12.5px;background:var(--panel);border-bottom:1px solid var(--line)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px 4px}
+.chip{flex:0 0 auto;font:500 12.5px "Segoe UI",system-ui,sans-serif;min-height:30px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+ul{list-style:none;margin:0;padding:4px 14px 18px}
+li{border-left:3px solid var(--line);padding:8px 10px;margin:8px 0;background:#fff;box-shadow:0 0 0 1px var(--line) inset;border-radius:0 6px 6px 0;cursor:pointer}
+li:hover{background:#fafbfc}
+li:focus-visible{outline:3px solid var(--blue)}
+li.error{border-left-color:var(--red)}li.warn{border-left-color:var(--amber)}li.info{border-left-color:var(--mute)}
+li.fixed{border-left-color:var(--blue)}
+.el{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:6px}
+.t{font-weight:600;margin:2px 0}
+.cr{font-size:12.5px}
+.cr i{font-style:normal;color:var(--mute)}
+.ex{font-size:12px;color:var(--mute);font-family:"Times New Roman",serif;overflow-wrap:anywhere;margin-top:2px}
+.tag{font-size:11px;font-weight:600;padding:0 6px;border-radius:4px;border:1px solid currentColor;white-space:nowrap;align-self:flex-start}
+.empty{padding:22px 14px;color:var(--mute);text-align:center;font-size:13px}
+.foot{padding:8px 14px 16px;font-size:11.5px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kiểm tra thể thức văn bản</h1>
+  <p class="sub">NĐ 30/2020/NĐ-CP · HD 05-HD/VPTW (27/5/2026)</p>
+</header>
+<section class="ctl">
+  <select id="rg" aria-label="Bộ quy tắc">
+    <option value="auto">Tự nhận diện loại văn bản</option>
+    <option value="nd30">Văn bản hành chính · NĐ 30/2020</option>
+    <option value="hd05">Văn bản Đảng · HD 05-HD/VPTW</option>
+  </select>
+  <div class="row">
+    <button id="check" type="button">Kiểm tra</button>
+    <button id="fix" class="fix" type="button" disabled>Tự sửa</button>
+  </div>
+  <div class="row" id="row2" hidden>
+    <button id="fixNew" class="ghost" type="button" disabled>Mở bản đã sửa thành tài liệu mới</button>
+  </div>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
+</section>
+<div class="rg" id="rginfo" hidden></div>
+<section class="sum" id="sum" hidden>
+  <div><b class="e" id="sE">0</b><span>phải sửa tay</span></div>
+  <div><b class="f" id="sF">0</b><span>tự sửa được</span></div>
+  <div><b class="w" id="sW">0</b><span>cảnh báo</span></div>
+</section>
+<div class="chips" id="chips" hidden>
+  <button class="chip" data-f="all" aria-pressed="true">Tất cả</button>
+  <button class="chip" data-f="todo" aria-pressed="false">Sửa tay</button>
+  <button class="chip" data-f="auto" aria-pressed="false">Tự sửa được</button>
+  <button class="chip" data-f="warn" aria-pressed="false">Cảnh báo</button>
+</div>
+<ul id="list"><li class="empty" style="border:0;box-shadow:none;cursor:default">Mở văn bản cần soát rồi bấm <b>Kiểm tra</b>.</li></ul>
+<div class="foot" id="foot"></div>
+
+<script>/*LIBS*/</script>
+<script>/*CORE*/</script>
+<script>/*PLATFORM*/</script>
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
+  var st = {res: null, filter: 'all', busy: false};
+  var P = window.THETHUC_PLATFORM;
+  function msg(t, err) { var m = $('#msg'); m.textContent = t || ''; m.className = 'msg' + (err ? ' err' : ''); }
+  function busy(on, t) { st.busy = on; $('#check').disabled = on; $('#fix').disabled = on || !fixable(); $('#fixNew').disabled = on || !fixable(); if (t != null) msg(t); }
+  function fixable() { return !!(st.res && st.res.issues.some(function (i) { return i.fixed; }) && P.canFix(st.res)); }
+  function counts() {
+    var is = st.res ? st.res.issues : [];
+    return {e: is.filter(function (i) { return i.sev === 'error' && !i.fixed; }).length, f: is.filter(function (i) { return i.fixed; }).length, w: is.filter(function (i) { return i.sev === 'warn' && !i.fixed; }).length};
+  }
+  function render() {
+    var r = st.res;
+    $('#sum').hidden = $('#chips').hidden = $('#rginfo').hidden = !r;
+    if (!r) return;
+    var c = counts();
+    $('#sE').textContent = c.e; $('#sF').textContent = c.f; $('#sW').textContent = c.w;
+    $('#rginfo').innerHTML = 'Áp dụng: <b>' + esc(r.rules) + '</b>' + (r.detected ? ' (tự nhận diện)' : '');
+    $('#fix').textContent = c.f ? 'Tự sửa ' + c.f + ' lỗi' : 'Tự sửa';
+    var rows = r.issues.filter(function (i) {
+      if (st.filter === 'todo') return !i.fixed && i.sev !== 'info';
+      if (st.filter === 'auto') return i.fixed;
+      if (st.filter === 'warn') return i.sev === 'warn' && !i.fixed;
+      return true;
+    });
+    var rank = function (i) { return i.fixed ? 2 : i.sev === 'error' ? 0 : i.sev === 'warn' ? 1 : 3; };
+    rows = rows.slice().sort(function (a, b) { return rank(a) - rank(b); });
+    if (!r.issues.length) { $('#list').innerHTML = '<li class="empty" style="border:0;box-shadow:none;cursor:default">Không phát hiện lỗi thể thức.</li>'; return; }
+    if (!rows.length) { $('#list').innerHTML = '<li class="empty" style="border:0;box-shadow:none;cursor:default">Không có mục nào khớp bộ lọc.</li>'; return; }
+    $('#list').innerHTML = rows.map(function (i) {
+      var k = r.issues.indexOf(i);
+      var tag = i.fixed ? '<span class="tag f">Tự sửa được</span>' : (i.sev === 'info' ? '' : '<span class="tag ' + (i.sev === 'error' ? 'e' : 'w') + '">Sửa tay</span>');
+      return '<li tabindex="0" data-k="' + k + '" class="' + (i.fixed ? 'fixed' : i.sev) + '"><div class="el"><span>' + esc(i.el) + (i.count > 1 ? ' · ' + i.count + ' chỗ' : '') + '</span>' + tag + '</div>' +
+        '<div class="t">' + esc(i.msg) + '</div>' +
+        (i.cur || i.req ? '<div class="cr"><i>Hiện tại:</i> ' + esc(i.cur) + ' <i>→ Yêu cầu:</i> ' + esc(i.req) + '</div>' : '') +
+        (i.sample ? '<div class="ex">“' + esc(i.sample) + '”</div>' : '') + '</li>';
+    }).join('');
+  }
+  function run(fn) {
+    if (st.busy) return;
+    var p;
+    try { p = fn(); } catch (e) { p = Promise.reject(e); }
+    return Promise.resolve(p).catch(function (e) { busy(false); msg('Lỗi: ' + (e && e.message ? e.message : e), true); });
+  }
+  function doCheck(silent) {
+    busy(true, silent ? null : 'Đang kiểm tra…');
+    return Promise.resolve(P.check($('#rg').value)).then(function (r) {
+      st.res = r; busy(false, silent ? null : (r.issues.length ? 'Đã kiểm tra xong.' : 'Văn bản đạt thể thức.')); render();
+    });
+  }
+  $('#check').addEventListener('click', function () { run(function () { return doCheck(false); }); });
+  $('#fix').addEventListener('click', function () { run(function () {
+    busy(true, 'Đang sửa…');
+    return Promise.resolve(P.fix($('#rg').value, st.res)).then(function (note) {
+      return doCheck(true).then(function () { msg(note || 'Đã sửa xong. Các mục còn lại cần sửa tay.'); });
+    });
+  }); });
+  $('#fixNew').addEventListener('click', function () { run(function () {
+    busy(true, 'Đang mở bản đã sửa…');
+    return Promise.resolve(P.openFixed(st.res)).then(function (note) { busy(false, note || 'Đã mở bản đã sửa ở cửa sổ mới.'); });
+  }); });
+  $('#chips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; st.filter = b.dataset.f; document.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b); }); render(); });
+  function go(li) { var k = +li.dataset.k; var it = st.res && st.res.issues[k]; if (!it) return; Promise.resolve(P.goto(it, st.res)).then(function (ok) { if (ok === false) msg('Không định vị được đoạn này trong văn bản.', true); }).catch(function () { msg('Không định vị được đoạn này trong văn bản.', true); }); }
+  $('#list').addEventListener('click', function (e) { var li = e.target.closest('li[data-k]'); if (li) go(li); });
+  $('#list').addEventListener('keydown', function (e) { var li = e.target.closest('li[data-k]'); if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(li); } });
+  $('#foot').textContent = P.footNote || '';
+  $('#row2').hidden = !P.openFixed;
+  P.ready(function (err) {
+    if (err) { msg(err, true); $('#check').disabled = true; return; }
+    msg('');
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+const fs=require('fs');const JSZip=require('jszip');const {DOMParser,XMLSerializer}=require('@xmldom/xmldom');
+const core=require('../core.js');
+(async()=>{for(const f of process.argv.slice(2)){const buf=fs.readFileSync(f);
+const r=await core.analyzeDocx(buf,{regime:'auto',fix:true},{JSZip,DOMParser,XMLSerializer,outType:'nodebuffer'});
+console.log('\n=== '+f+' → '+r.regime+' (detected '+r.detected+')');
+console.log('found:',JSON.stringify(r.found));
+for(const i of r.issues)console.log(`[${i.sev}]${i.fixed?'[FIX]':''} ${i.el}: ${i.msg} | ${i.cur} → ${i.req}${i.count>1?' x'+i.count:''}`);
+const o=require('path').join(require('os').tmpdir(),require('path').basename(f));fs.writeFileSync(o,r.out);
+const r2=await core.analyzeDocx(fs.readFileSync(o),{regime:'auto',fix:false},{JSZip,DOMParser,XMLSerializer});
+console.log('-- sau khi sửa: '+r2.issues.filter(i=>i.sev==='error').map(i=>i.el+': '+i.msg).join(' | '));
+}})().catch(e=>{console.error(e);process.exit(1)});
