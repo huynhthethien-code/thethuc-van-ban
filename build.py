@@ -37,6 +37,10 @@ assert 'huong-dan.html' in page
 wr(os.path.join(R, 'index.html'), page)
 wr(os.path.join(R, 'huong-dan.html'), rd(S, 'web', 'huong-dan.html').replace('{{BASE}}', BASE))
 
+# ---------- Tool đặt tên hồ sơ ----------
+nc = rd(S, 'naming', 'naming-core.js'); assert '</script' not in nc.lower()
+wr(os.path.join(R, 'dat-ten-ho-so.html'), rd(S, 'naming', 'page.html').replace('/*CORE*/', nc))
+
 # ---------- Khung kiểm tra (taskpane) ----------
 panel = rd(S, 'addin', 'panel.html')
 def build_panel(head, libs, platform):
@@ -78,4 +82,5 @@ def zipdir(zpath, root, arc):
 zipdir(os.path.join(DL, 'thethuc-wps-addin.zip'), WP, 'WPS-addin')
 shutil.copy(os.path.join(R, 'manifest.xml'), os.path.join(DL, 'manifest.xml'))
 shutil.copy(os.path.join(R, 'index.html'), os.path.join(DL, 'kiem-tra-the-thuc-van-ban.html'))
+shutil.copy(os.path.join(R, 'dat-ten-ho-so.html'), os.path.join(DL, 'dat-ten-ho-so.html'))
 print('Đã build cho', BASE)

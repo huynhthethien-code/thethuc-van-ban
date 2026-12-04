@@ -5,7 +5,7 @@
   "description": "Kiểm tra và tự sửa thể thức văn bản theo NĐ 30/2020/NĐ-CP và HD 05-HD/VPTW",
   "scripts": {
     "build": "python3 build.py",
-    "test": "node src/tests/run.js src/tests/samples/*.docx && node src/tests/runom.js src/tests/samples/*.docx"
+    "test": "node src/tests/naming.test.js && node src/tests/run.js src/tests/samples/*.docx && node src/tests/runom.js src/tests/samples/*.docx"
   },
   "devDependencies": {
     "@xmldom/xmldom": "^0.8.10",

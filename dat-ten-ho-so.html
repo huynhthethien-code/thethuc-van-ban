@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đặt tên hồ sơ dự án</title>
+<style>
+/* VOICE: bàn làm việc của PM — gọn, chính xác, tra là ra.
+   IDEA: cái nhãn gáy cặp hồ sơ: mỗi phần của tên file là một ô trên nhãn.
+   PICTURE: tên file hiện to, tách từng đoạn [Mã]_[Loại]_[Tên]_[Phiên bản] có chú thích dưới mỗi đoạn.
+   COLOUR and TYPE: giấy trắng, mực đen; xanh mực ký cho phần đúng, đỏ con dấu cho phần sai; hệ font máy, tên file đặt monospace.
+   LAYOUT: thanh dự án trên cùng, 3 tab: Đặt tên mới / Sổ dự án / Soát thư mục. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181b,#e9e7e2);--mute:light-dark(#5d6168,#9ea3aa);
+--line:light-dark(#d9dade,#33373d);--panel:light-dark(#f3f4f6,#1b1e22);--paper:light-dark(#fffdf7,#1e2024);
+--red:light-dark(#c4161c,#ff6b6f);--blue:light-dark(#1d4fc4,#8aaeff);--amber:light-dark(#a15c00,#f0b450);--ok:light-dark(#2f6b3a,#7fc78b);
+--s1:light-dark(#1d4fc4,#8aaeff);--s2:light-dark(#7a3fb0,#c69cf0);--s3:light-dark(#16181b,#e9e7e2);--s4:light-dark(#2f6b3a,#7fc78b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:clamp(18px,3vw,32px) 0 14px;border-bottom:3px double var(--line)}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.08;margin:0 0 4px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 12px}
+.sub{color:var(--mute);margin:0;font-size:15px}
+a{color:var(--blue)}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;padding:14px 0;border-bottom:1px solid var(--line)}
+.fld{display:grid;gap:4px}
+.fld>span{font-size:13px;color:var(--mute);font-weight:600}
+input[type=text],select,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,[role=tab]:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+.btn{font:600 15px "Segoe UI",system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;white-space:nowrap}
+.btn.g{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.s{min-height:36px;padding:0 10px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:6px;overflow-x:auto}
+[role=tab]{font:600 15px "Segoe UI",system-ui,sans-serif;min-height:46px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);cursor:pointer;white-space:nowrap}
+[role=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+section[role=tabpanel]{padding:22px 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.form{display:grid;gap:14px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg label{flex:1;text-align:center;padding:10px 6px;min-height:44px;cursor:pointer;font-size:14px;border-right:1px solid var(--line)}
+.seg label:last-child{border-right:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg);font-weight:700}
+.seg label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:-3px}
+.label{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+.label .cap{font-size:13px;color:var(--mute);font-weight:600;margin-bottom:10px}
+.name{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0;font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;font-size:clamp(18px,2.6vw,28px);line-height:1.15;font-weight:600}
+.name .p{display:inline-flex;flex-direction:column;padding-bottom:4px}
+.name .p b{font-weight:700;border-bottom:3px solid currentColor;padding:0 1px 2px;overflow-wrap:anywhere}
+.name .p i{font:600 11.5px "Segoe UI",system-ui,sans-serif;font-style:normal;color:var(--mute);margin-top:4px;white-space:nowrap}
+.name .sep{color:var(--mute);padding:0 1px}
+.c1{color:var(--s1)}.c2{color:var(--s2)}.c3{color:var(--s3)}.c4{color:var(--s4)}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px;margin:20px 0 0;font-size:15px}
+.facts dt{color:var(--mute)}.facts dd{margin:0;overflow-wrap:anywhere}
+.notes{margin:14px 0 0;padding:10px 14px 10px 30px;background:var(--panel);border-radius:8px;font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.warn{color:var(--amber);font-size:14px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink);padding:8px}
+td{border-bottom:1px solid var(--line);padding:9px 8px;vertical-align:top}
+td.n{white-space:nowrap}
+td .mono{font-size:14px;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:4px;border:1px solid currentColor;white-space:nowrap}
+.e{color:var(--red)}.w{color:var(--amber)}.ok{color:var(--ok)}.b{color:var(--blue)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.tools .fld{flex:1 1 240px}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:10px}
+.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:30px 18px;text-align:center;cursor:pointer;background:var(--panel)}
+.drop.over,.drop:hover{border-color:var(--blue)}
+.drop strong{display:block;font-size:18px;margin-bottom:4px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:6px 0 16px}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{border-top:2px solid var(--line);padding-top:6px}
+.stat b{display:block;font-size:clamp(26px,4vw,36px);line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{font:500 14px "Segoe UI",system-ui,sans-serif;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sug{font:14px ui-monospace,Consolas,Menlo,monospace;min-height:36px;padding:4px 8px}
+details.h summary{cursor:pointer;color:var(--blue);font-size:13px}
+details.h ol{margin:6px 0 0;padding-left:20px;font-size:13px;color:var(--mute)}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog form{padding:20px;display:grid;gap:12px}
+.scroll{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.toast.on{opacity:1}
+.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding:14px 0 30px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-size:12px}.stack td:empty{display:none}.row2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Đặt tên hồ sơ dự án</h1>
+  <p class="sub">Sinh tên file, mã tài liệu và phiên bản theo QA-PC-10 Quy trình kiểm soát hồ sơ (QA-10-AP-08 Quy ước đặt tên file mềm). Sổ lưu ngay trên máy của bạn.</p>
+</header>
+
+<div class="bar">
+  <label class="fld" style="flex:1 1 220px"><span>Dự án</span><select id="proj"></select></label>
+  <label class="fld" style="flex:0 1 150px"><span>Mã dự án</span><input type="text" id="pcode" class="mono" autocomplete="off" spellcheck="false"></label>
+  <label class="btn g" style="display:inline-flex;align-items:center;position:relative">Chọn thư mục dự án<input type="file" id="dirPick" webkitdirectory multiple style="position:absolute;opacity:0;width:1px;height:1px"></label>
+  <button class="btn g" id="newProj" type="button">+ Dự án mới</button>
+</div>
+
+<div class="tabs" role="tablist">
+  <button role="tab" id="t-new" aria-controls="p-new" aria-selected="true">Đặt tên mới</button>
+  <button role="tab" id="t-reg" aria-controls="p-reg" aria-selected="false">Sổ dự án <span id="regCount"></span></button>
+  <button role="tab" id="t-scan" aria-controls="p-scan" aria-selected="false">Soát thư mục</button>
+</div>
+
+<section role="tabpanel" id="p-new" aria-labelledby="t-new">
+  <div class="grid">
+    <div class="form">
+      <label class="fld"><span>Tên tài liệu (gõ tiếng Việt có dấu)</span><input type="text" id="title" placeholder="Biên bản họp khởi động dự án" autocomplete="off"></label>
+      <div class="row2">
+        <label class="fld"><span>Loại tài liệu</span><select id="type"></select></label>
+        <label class="fld"><span>Mã đầu tên file</span><select id="head"></select></label>
+      </div>
+      <label class="fld" id="parentWrap" hidden><span>Thuộc quy trình / quy định</span><select id="parent"></select></label>
+      <div class="fld"><span>Cấp độ mật</span>
+        <div class="seg" role="radiogroup" aria-label="Cấp độ mật">
+          <label><input type="radio" name="lv" value="1">C1 · Phổ biến</label>
+          <label><input type="radio" name="lv" value="2" checked>C2 · Hạn chế</label>
+          <label><input type="radio" name="lv" value="3">C3 · Tuyệt mật</label>
+        </div>
+      </div>
+      <div class="row2">
+        <label class="fld"><span>Phiên bản</span><input type="text" id="ver" value="v1.0" class="mono" autocomplete="off"></label>
+        <label class="fld"><span>Đuôi file</span><select id="ext"><option value=".docx">.docx</option><option value=".xlsx">.xlsx</option><option value=".pptx">.pptx</option><option value=".pdf">.pdf</option><option value="">(không ghi)</option></select></label>
+      </div>
+    </div>
+    <div class="label" aria-live="polite">
+      <div class="cap">Tên file</div>
+      <div class="name" id="name"></div>
+      <dl class="facts" id="facts"></dl>
+      <ul class="notes" id="notes"></ul>
+      <div class="warn" id="dupWarn"></div>
+      <div class="acts">
+        <button class="btn" id="copyName" type="button">Sao chép tên file</button>
+        <button class="btn g" id="save" type="button">Lưu vào sổ dự án</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section role="tabpanel" id="p-reg" aria-labelledby="t-reg" hidden>
+  <div class="tools">
+    <label class="fld"><span>Tìm trong sổ</span><input type="text" id="q" placeholder="Tên, mã tài liệu, phiên bản…" autocomplete="off"></label>
+    <button class="btn g" id="csv" type="button">Xuất Excel (.csv)</button>
+    <button class="btn g" id="backup" type="button">Sao lưu sổ (.json)</button>
+    <label class="btn g" style="display:inline-flex;align-items:center;position:relative">Nhập sổ<input type="file" id="restore" accept=".json" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+  </div>
+  <div id="reg"></div>
+</section>
+
+<section role="tabpanel" id="p-scan" aria-labelledby="t-scan" hidden>
+  <label class="drop" id="drop">
+    <strong>Kéo thả thư mục dự án vào đây</strong>
+    <span class="sub">hoặc bấm để chọn · tool chỉ đọc tên file, không mở nội dung</span>
+    <input type="file" id="dirPick2" webkitdirectory multiple style="position:absolute;opacity:0;width:1px;height:1px">
+  </label>
+  <div id="scan" style="margin-top:18px"></div>
+</section>
+
+<p class="foot">Quy ước: <span class="mono">[Mã dự án hoặc mã bộ phận]_[Mã loại]_[TenFile]_vx.y</span>. Mã loại (RG, PL, HB, PC, PD, GL, AP, FM) chỉ dùng cho tài liệu hệ thống. Sửa nhỏ tăng y; sửa lớn tăng x và đưa y về 0. Mã tài liệu: <span class="mono">bb-PC-aa</span>, <span class="mono">bb-aa-FM-dd</span>. Sổ lưu trong trình duyệt này; hãy sao lưu định kỳ bằng nút Sao lưu sổ.</p>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>/* Lõi đặt tên file, mã tài liệu, phiên bản theo QA-PC-10 / QA-10-AP-08 (Quy ước đặt tên file mềm).
+   Tên file: [Mã BP hoặc Mã dự án]_[Mã loại]_[TenFile]_vx.y   ([Mã loại] chỉ có với tài liệu hệ thống: RG, PL, HB, PC, PD, GL, AP, FM)
+   Mã tài liệu: BOD-RG-aa, BOD-PL-aa, BOD-HB-aa, bb-PC-aa, bb-PD-aa, bb-aa-GL-aa, bb-aa-AP-aa, bb-aa-FM-dd */
+(function (root) {
+'use strict';
+
+const DEPTS = [
+  ['BOD', 'Hội đồng Quản trị'], ['BOM', 'Ban Điều hành'],
+  ['AD', 'Hành chính tổng hợp'], ['HR', 'Quản trị nguồn nhân lực'], ['IT', 'Quản trị hệ thống'],
+  ['PR', 'Quan hệ cộng đồng'], ['FN', 'Tài chính kế toán'], ['QA', 'Đảm bảo chất lượng'],
+  ['ONB', 'Triển khai'], ['SAL', 'Kinh doanh'], ['PDC', 'Phát triển sản phẩm'], ['CS', 'Hỗ trợ và Chăm sóc khách hàng']
+];
+// Loại tài liệu: key, tên, mã loại (null = hồ sơ thường), cần tài liệu mẹ?
+const TYPES = [
+  {k: 'HS', name: 'Hồ sơ / tài liệu dự án', code: null},
+  {k: 'RG', name: 'Điều lệ, Nội quy', code: 'RG', fixed: 'BOD'},
+  {k: 'PL', name: 'Chính sách', code: 'PL', fixed: 'BOD'},
+  {k: 'HB', name: 'Sổ tay', code: 'HB', fixed: 'BOD'},
+  {k: 'PC', name: 'Quy trình', code: 'PC'},
+  {k: 'PD', name: 'Quy định', code: 'PD'},
+  {k: 'GL', name: 'Hướng dẫn', code: 'GL', child: true},
+  {k: 'AP', name: 'Phụ lục', code: 'AP', child: true},
+  {k: 'FM', name: 'Biểu mẫu', code: 'FM', child: true}
+];
+const TYPE_CODES = TYPES.filter(t => t.code).map(t => t.code);
+const LEVELS = {
+  1: {name: 'Phổ biến bên ngoài', folder: 'C1_', label: '', notes: ['Không cần nhãn mật; thư mục có thể có tiền tố C1_ hoặc không.']},
+  2: {name: 'Hạn chế xem', folder: 'C2_', label: 'Internal', notes: ['Ghi nhãn "Internal" trên header hoặc footer.', 'Lưu trong thư mục C2_… trên server có phân quyền.', 'Gửi ra ngoài bộ phận: chuyển PDF, đặt mật khẩu.']},
+  3: {name: 'Tuyệt mật', folder: 'C3_', label: 'Confidential', notes: ['Ghi nhãn "Confidential" trên header hoặc footer.', 'Lưu trong thư mục C3_… trên thiết bị đã mã hóa.', 'Đặt mật khẩu và chặn in; chỉ Ban Điều hành được toàn quyền.']}
+};
+const IGNORE = /^(~\$|\.|Thumbs\.db$|desktop\.ini$|Icon\r?$)/i;
+
+/* ---------- chữ ---------- */
+function stripVN(s) {
+  return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').normalize('NFC');
+}
+// "Biên bản họp khởi động (lần 2)" -> "BienBanHopKhoiDongLan2"
+function toPascal(s) {
+  const words = stripVN(s).replace(/[_\-.,;:()\[\]{}'"`~!@#$%^&*+=|\\/<>?]+/g, ' ').split(/\s+/).filter(Boolean);
+  return words.map(w => {
+    if (/^[A-Z0-9]{2,}$/.test(w)) return w;                 // giữ viết tắt: HRM, PVFCCO, T07
+    if (/^[A-Z][a-z0-9]+(?:[A-Z][A-Za-z0-9]*)+$/.test(w)) return w; // đã viết kiểu PascalCase: giữ nguyên
+    if (/^[A-Za-z]+[0-9]+$/.test(w) && w.length <= 4) return w.toUpperCase();
+    return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  }).join('').replace(/[^A-Za-z0-9]/g, '');
+}
+// "5.PVFCCo" -> "PVFCCO"; "03 - Du an ABC" -> "DUANABC"
+function codeFromFolder(name) {
+  let s = String(name || '').trim().replace(/^[\s\d]+[.\-_)\s]+/, '');
+  s = stripVN(s).replace(/[^A-Za-z0-9]/g, '');
+  return s.toUpperCase().slice(0, 20);
+}
+function cleanCode(s) { return stripVN(s).replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 20); }
+
+/* ---------- phiên bản ---------- */
+function parseVer(v) { const m = /^v?(\d+)\.(\d+)$/i.exec(String(v || '').trim()); return m ? [+m[1], +m[2]] : null; }
+function fmtVer(x, y) { return 'v' + x + '.' + y; }
+function bump(ver, major) { const p = parseVer(ver) || [1, 0]; return major ? fmtVer(p[0] + 1, 0) : fmtVer(p[0], p[1] + 1); }
+
+/* ---------- tên file ---------- */
+function splitExt(fn) { const i = fn.lastIndexOf('.'); return i > 0 && fn.length - i <= 6 && !/^\.\d+$/.test(fn.slice(i)) ? [fn.slice(0, i), fn.slice(i)] : [fn, '']; }
+function buildName(o) {
+  const parts = [cleanCode(o.code)];
+  if (o.typeCode) parts.push(o.typeCode);
+  parts.push(o.pascal || toPascal(o.title) || 'TenTaiLieu');
+  return parts.join('_') + '_' + (o.version || 'v1.0') + (o.ext || '');
+}
+const NAME_RE = /^([A-Za-z0-9]+)_(?:([A-Z]{2})_)?([A-Za-z0-9]+)_v(\d+)\.(\d+)$/;
+// Kiểm tra tên file theo quy ước. ctx: {code, depts}
+function checkName(filename, ctx) {
+  ctx = ctx || {};
+  const [stem, ext] = splitExt(filename);
+  const errs = [];
+  if (/[À-ỹĐđ]/.test(stem) || /[̀-ͯ]/.test(stem.normalize('NFD').replace(/[A-Za-z0-9 _.\-()]/g, '')) && stem !== stripVN(stem)) errs.push('Còn dấu tiếng Việt');
+  if (/\s/.test(stem)) errs.push('Có khoảng trắng');
+  const m = NAME_RE.exec(stem);
+  let parsed = null;
+  if (!m) {
+    if (!/_v\d+\.\d+$/i.test(stem)) errs.push(/[_\s-]v(er)?\s?\d/i.test(stem) || /final|ban\s?cuoi|moi nhat/i.test(stripVN(stem)) ? 'Phiên bản phải viết dạng _vx.y (ví dụ _v1.0)' : 'Thiếu phiên bản _vx.y ở cuối');
+    if (!/^[A-Za-z0-9]+_/.test(stem)) errs.push('Thiếu mã dự án/bộ phận ở đầu');
+    if (!errs.length) errs.push('Không đúng dạng [Mã]_[TenFile]_vx.y');
+  } else {
+    parsed = {code: m[1], typeCode: m[2] || null, title: m[3], version: fmtVer(+m[4], +m[5]), ext};
+    const codes = [String(ctx.code || '').toUpperCase()].concat(DEPTS.map(d => d[0])).filter(Boolean);
+    if (m[1] !== m[1].toUpperCase()) errs.push('Mã ở đầu nên viết in hoa');
+    if (ctx.code && !codes.includes(m[1].toUpperCase())) errs.push('Mã đầu "' + m[1] + '" khác mã dự án ' + ctx.code);
+    if (m[2] && !TYPE_CODES.includes(m[2])) errs.push('Mã loại "' + m[2] + '" không có trong quy ước');
+    if (+m[4] < 1) errs.push('Số phiên bản lớn bắt đầu từ 1');
+    if (/^[a-z]/.test(m[3])) errs.push('Tên file nên viết hoa chữ đầu mỗi từ');
+  }
+  return {ok: !errs.length, errs, parsed, stem, ext};
+}
+// Gợi ý tên đúng từ một tên bất kỳ
+function suggestName(filename, ctx) {
+  const [stem, ext] = splitExt(filename);
+  let s = stem, ver = null;
+  const mv = /[\s_\-.(]*\(?\s*(?:v|ver|version|phien ban|pb)\s*\.?\s*(\d+)(?:[._](\d+))?\s*\)?\s*$/i.exec(stripVN(s));
+  if (mv) { ver = fmtVer(Math.max(1, +mv[1]), mv[2] ? +mv[2] : 0); s = s.slice(0, s.length - mv[0].length); }
+  s = s.replace(/[\s_\-]*(final|ban cuoi|bản cuối|moi nhat|mới nhất|copy|ban sao|bản sao)\s*(\(\d+\))?$/i, '');
+  s = s.replace(/\s*\(\d+\)$/, '');
+  const head = /^([A-Za-z0-9]+)_/.exec(stripVN(s));
+  const known = [String(ctx.code || '').toUpperCase()].concat(DEPTS.map(d => d[0]));
+  let code = ctx.code, typeCode = null;
+  if (head && known.includes(head[1].toUpperCase())) { code = head[1].toUpperCase(); s = s.slice(head[0].length); }
+  const ht = /^([A-Z]{2})_/.exec(s);
+  if (ht && TYPE_CODES.includes(ht[1])) { typeCode = ht[1]; s = s.slice(3); }
+  return buildName({code: code || 'MA', typeCode, title: s, version: ver || 'v1.0', ext});
+}
+
+/* ---------- thư mục ---------- */
+function checkFolder(name) {
+  if (/^C[123]_/.test(name)) return {ok: true, level: +name[1]};
+  if (/^c[123]_/i.test(name)) return {ok: false, err: 'Tiền tố cấp mật viết hoa: C' + name[1] + '_'};
+  return {ok: false, err: 'Thiếu tiền tố cấp độ mật (C1_, C2_ hoặc C3_)'};
+}
+// files: [{path:"5.PVFCCo/C2_HopDong/abc.docx", size}]  -> báo cáo
+function scanTree(files, ctx) {
+  ctx = ctx || {};
+  const rootName = files.length ? files[0].path.split('/')[0] : '';
+  const code = ctx.code || codeFromFolder(rootName);
+  const out = {root: rootName, code, files: [], folders: [], stats: {ok: 0, bad: 0, skip: 0}};
+  const seenFolders = new Map();
+  for (const f of files) {
+    const parts = f.path.split('/'); const name = parts[parts.length - 1];
+    for (let i = 1; i < parts.length - 1; i++) {
+      const fp = parts.slice(0, i + 1).join('/');
+      if (!seenFolders.has(fp)) seenFolders.set(fp, Object.assign({path: fp, name: parts[i], depth: i}, checkFolder(parts[i])));
+    }
+    if (IGNORE.test(name)) { out.stats.skip++; continue; }
+    const r = checkName(name, {code});
+    const item = {path: f.path, dir: parts.slice(0, -1).join('/'), name, ok: r.ok, errs: r.errs, parsed: r.parsed, size: f.size || 0};
+    if (!r.ok) item.suggest = suggestName(name, {code});
+    out.files.push(item);
+    r.ok ? out.stats.ok++ : out.stats.bad++;
+  }
+  out.folders = [...seenFolders.values()];
+  // nhiều phiên bản của cùng tài liệu trong một thư mục
+  const groups = {};
+  out.files.filter(f => f.parsed).forEach(f => { const k = f.dir + '|' + f.parsed.code + '_' + (f.parsed.typeCode || '') + '_' + f.parsed.title; (groups[k] = groups[k] || []).push(f); });
+  out.multi = Object.values(groups).filter(g => g.length > 1).map(g => g.sort((a, b) => verCmp(b.parsed.version, a.parsed.version)));
+  return out;
+}
+function verCmp(a, b) { const p = parseVer(a), q = parseVer(b); return p[0] - q[0] || p[1] - q[1]; }
+
+/* ---------- mã tài liệu ---------- */
+const pad2 = n => String(n).padStart(2, '0');
+// docs: các tài liệu đã có trong sổ [{docCode, type, parent}]
+function nextDocCode(o, docs) {
+  docs = docs || [];
+  const t = TYPES.find(x => x.k === o.type); if (!t || !t.code) return '';
+  const bb = t.fixed || cleanCode(o.code);
+  if (!t.child) {
+    const re = new RegExp('^' + bb + '-' + t.code + '-(\\d+)$');
+    const used = docs.map(d => re.exec(d.docCode || '')).filter(Boolean).map(m => +m[1]);
+    return bb + '-' + t.code + '-' + pad2(used.length ? Math.max(...used) + 1 : 1);
+  }
+  const pm = /^([A-Z0-9]+)-(?:PC|PD)-(\d+)$/.exec(o.parent || '');
+  if (!pm) return '';
+  const pre = pm[1] + '-' + pm[2] + '-' + t.code + '-';
+  const used = docs.map(d => (d.docCode || '').startsWith(pre) ? +d.docCode.slice(pre.length) : NaN).filter(n => !isNaN(n));
+  return pre + pad2(used.length ? Math.max(...used) + 1 : 1);
+}
+function parentOptions(docs) { return (docs || []).filter(d => /^[A-Z0-9]+-(PC|PD)-\d+$/.test(d.docCode || '')); }
+
+/* ---------- script đổi tên ---------- */
+function renameScript(items, os) {
+  // items: [{dir (tương đối, không gồm thư mục gốc), from, to}]
+  const q1 = s => "'" + s.replace(/'/g, "''") + "'";
+  const qb = s => "'" + s.replace(/'/g, "'\\''") + "'";
+  if (os === 'win') {
+    return ['# Chạy trong PowerShell, đứng tại thư mục GỐC của dự án. Xem lại danh sách trước khi chạy.',
+      '$ErrorActionPreference = "Stop"']
+      .concat(items.map(i => 'Rename-Item -LiteralPath ' + q1((i.dir ? i.dir + '\\' : '') + i.from).replace(/\//g, '\\') + ' -NewName ' + q1(i.to)))
+      .concat(['Write-Host "Đã đổi tên ' + items.length + ' file."']).join('\r\n');
+  }
+  return ['#!/bin/bash', '# Chạy trong Terminal, đứng tại thư mục GỐC của dự án. Xem lại danh sách trước khi chạy.', 'set -e']
+    .concat(items.map(i => 'mv -n ' + qb((i.dir ? i.dir + '/' : '') + i.from) + ' ' + qb((i.dir ? i.dir + '/' : '') + i.to)))
+    .concat(['echo "Đã đổi tên ' + items.length + ' file."']).join('\n');
+}
+
+const API = {DEPTS, TYPES, TYPE_CODES, LEVELS, stripVN, toPascal, codeFromFolder, cleanCode, parseVer, fmtVer, bump, splitExt, buildName, checkName, suggestName, checkFolder, scanTree, nextDocCode, parentOptions, renameScript, verCmp};
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.HoSo = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const H = window.HoSo;
+const KEY = 'hoso-pm.v1';
+let S = {projects: {}, current: null, author: ''};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Trình duyệt không cho lưu sổ; hãy dùng nút Sao lưu sổ.'); } };
+const today = () => new Date().toISOString().slice(0, 10);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2600); }
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Đã sao chép: ' + t); } catch (e) { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); toast('Đã sao chép: ' + t); } catch (e2) { toast('Không sao chép được'); } a.remove(); } }
+let dlNS = null;
+if (window.claude && window.claude.use) window.claude.use('downloads').then(n => { dlNS = n; }).catch(() => {});
+async function save(name, data) {
+  if (dlNS) { try { await dlNS.save({filename: name, data}); return; } catch (e) { if (e && e.code === 'declined') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data])); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ---------- dự án ---------- */
+function proj() { return S.current && S.projects[S.current]; }
+function ensureProj(code, name) {
+  code = H.cleanCode(code); if (!code) return null;
+  if (!S.projects[code]) S.projects[code] = {code, name: name || code, docs: [], level: 2};
+  S.current = code; persist(); return S.projects[code];
+}
+function renderProj() {
+  const ps = Object.values(S.projects);
+  $('#proj').innerHTML = ps.length ? ps.map(p => '<option value="' + esc(p.code) + '"' + (p.code === S.current ? ' selected' : '') + '>' + esc(p.name) + (p.name !== p.code ? ' (' + esc(p.code) + ')' : '') + '</option>').join('') : '<option value="">Chưa có dự án — chọn thư mục hoặc tạo mới</option>';
+  $('#pcode').value = proj() ? proj().code : '';
+  $('#regCount').textContent = proj() ? '(' + proj().docs.length + ')' : '';
+  const heads = (proj() ? [[proj().code, 'Mã dự án']] : []).concat(H.DEPTS);
+  const cur = renderProj.last === S.current ? $('#head').value : (proj() ? proj().code : '');
+  renderProj.last = S.current;
+  $('#head').innerHTML = heads.map(d => '<option value="' + esc(d[0]) + '">' + esc(d[0]) + ' · ' + esc(d[1]) + '</option>').join('');
+  if (cur && heads.some(h => h[0] === cur)) $('#head').value = cur;
+}
+$('#proj').addEventListener('change', e => { S.current = e.target.value || null; persist(); renderAll(); });
+$('#pcode').addEventListener('change', e => {
+  const p = proj(); const nc = H.cleanCode(e.target.value);
+  if (!p) { if (nc) ensureProj(nc, nc); renderAll(); return; }
+  if (!nc || nc === p.code) { e.target.value = p.code; return; }
+  if (S.projects[nc]) { toast('Mã ' + nc + ' đã có dự án khác'); e.target.value = p.code; return; }
+  delete S.projects[p.code]; p.code = nc; S.projects[nc] = p; S.current = nc;
+  p.docs.forEach(d => { if (d.headIsProject) d.head = nc; if (d.docCode) d.docCode = d.docCode.replace(/^[A-Z0-9]+(?=-)/, m => d.typeFixed ? m : nc); });
+  persist(); renderAll(); toast('Đã đổi mã dự án thành ' + nc);
+});
+$('#newProj').addEventListener('click', () => openDlg('Dự án mới', [
+  {id: 'nm', label: 'Tên dự án hoặc tên thư mục (ví dụ 5.PVFCCo)', req: true}
+], v => { const p = ensureProj(H.codeFromFolder(v.nm), v.nm.replace(/^[\s\d]+[.\-_)\s]+/, '') || v.nm); if (!p) return toast('Tên chưa hợp lệ'); renderAll(); toast('Đã tạo dự án ' + p.code + '. Có thể sửa mã ở ô Mã dự án.'); }));
+
+/* ---------- đặt tên mới ---------- */
+$('#type').innerHTML = H.TYPES.map(t => '<option value="' + t.k + '">' + esc(t.name) + (t.code ? ' (' + t.code + ')' : '') + '</option>').join('');
+const lv = () => +document.querySelector('input[name=lv]:checked').value;
+function draft() {
+  const p = proj(); const t = H.TYPES.find(x => x.k === $('#type').value);
+  const head = t.fixed || $('#head').value || (p ? p.code : 'MA');
+  const ver = H.parseVer($('#ver').value) ? H.fmtVer(...H.parseVer($('#ver').value)) : 'v1.0';
+  const d = {title: $('#title').value.trim(), type: t.k, typeCode: t.code, head, headIsProject: !!p && head === p.code && !t.fixed, typeFixed: !!t.fixed, version: ver, ext: $('#ext').value, level: lv(), parent: t.child ? $('#parent').value : ''};
+  d.docCode = H.nextDocCode({type: t.k, code: head, parent: d.parent}, p ? p.docs : []);
+  d.fileName = H.buildName({code: head, typeCode: t.code, title: d.title || 'Tên tài liệu', version: ver, ext: d.ext});
+  return d;
+}
+function renderNew() {
+  const p = proj(); const t = H.TYPES.find(x => x.k === $('#type').value);
+  $('#parentWrap').hidden = !t.child;
+  if (t.child) {
+    const opts = H.parentOptions(p ? p.docs : []);
+    const cur = $('#parent').value;
+    $('#parent').innerHTML = opts.length ? opts.map(o => '<option value="' + esc(o.docCode) + '">' + esc(o.docCode) + ' · ' + esc(o.title) + '</option>').join('') : '<option value="">Chưa có quy trình/quy định trong sổ — lưu tài liệu mẹ trước</option>';
+    if (cur && opts.some(o => o.docCode === cur)) $('#parent').value = cur;
+  }
+  $('#head').disabled = !!t.fixed;
+  const d = draft();
+  const pascal = H.toPascal(d.title) || 'TenTaiLieu';
+  const seg = (cls, txt, lab) => '<span class="p ' + cls + '"><b>' + esc(txt) + '</b><i>' + esc(lab) + '</i></span>';
+  $('#name').innerHTML = seg('c1', d.head, d.headIsProject ? 'Mã dự án' : 'Mã bộ phận') + '<span class="sep">_</span>' +
+    (d.typeCode ? seg('c2', d.typeCode, 'Mã loại') + '<span class="sep">_</span>' : '') +
+    seg('c3', pascal, 'Tên file, không dấu') + '<span class="sep">_</span>' + seg('c4', d.version, 'Phiên bản') +
+    (d.ext ? '<span class="sep">' + esc(d.ext) + '</span>' : '');
+  const L = H.LEVELS[d.level];
+  const facts = [];
+  if (t.code) facts.push(['Mã tài liệu', d.docCode ? '<span class="mono">' + esc(d.docCode) + '</span>' : '<span class="w">Chọn quy trình/quy định mẹ để sinh mã</span>']);
+  facts.push(['Thư mục lưu', '<span class="mono">' + esc(L.folder) + '&lt;Tên thư mục&gt;</span>']);
+  facts.push(['Cấp độ mật', 'C' + d.level + ' · ' + esc(L.name) + (L.label ? ' · nhãn <b>' + esc(L.label) + '</b>' : '')]);
+  $('#facts').innerHTML = facts.map(f => '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>').join('');
+  $('#notes').innerHTML = L.notes.map(n => '<li>' + esc(n) + '</li>').join('');
+  const dup = p && p.docs.find(x => x.head === d.head && (x.typeCode || '') === (d.typeCode || '') && x.pascal === pascal);
+  $('#dupWarn').textContent = dup ? 'Sổ đã có tài liệu này (' + dup.version + '). Muốn ra phiên bản mới thì vào Sổ dự án và bấm Sửa nhỏ hoặc Sửa lớn.' : '';
+  $('#save').disabled = !d.title || !p || (t.child && !d.parent);
+  $('#save').title = !p ? 'Chọn hoặc tạo dự án trước' : '';
+}
+['#title', '#ver'].forEach(s => $(s).addEventListener('input', renderNew));
+['#type', '#head', '#parent', '#ext'].forEach(s => $(s).addEventListener('change', renderNew));
+document.querySelectorAll('input[name=lv]').forEach(r => r.addEventListener('change', renderNew));
+$('#copyName').addEventListener('click', () => { const d = draft(); if (!d.title) { $('#title').focus(); return toast('Nhập tên tài liệu trước'); } copy(d.fileName); });
+$('#save').addEventListener('click', () => {
+  const p = proj(); const d = draft(); if (!p || !d.title) return;
+  const doc = {id: uid(), title: d.title, pascal: H.toPascal(d.title), type: d.type, typeCode: d.typeCode, typeFixed: d.typeFixed, head: d.head, headIsProject: d.headIsProject, docCode: d.docCode, parent: d.parent, version: d.version, ext: d.ext, level: d.level, created: today(), updated: today(),
+    history: [{version: d.version, date: today(), by: S.author || '', reason: 'Tạo mới', content: ''}]};
+  p.docs.unshift(doc); persist(); renderAll(); copy(fileOf(doc));
+  toast('Đã lưu vào sổ và sao chép tên file');
+});
+
+/* ---------- sổ dự án ---------- */
+const fileOf = d => H.buildName({code: d.head, typeCode: d.typeCode, title: d.title, pascal: d.pascal, version: d.version, ext: d.ext});
+function renderReg() {
+  const p = proj();
+  if (!p) { $('#reg').innerHTML = '<div class="empty">Chọn thư mục dự án hoặc tạo dự án mới để bắt đầu sổ.</div>'; return; }
+  const q = H.stripVN($('#q').value.trim()).toLowerCase();
+  const rows = p.docs.filter(d => !q || H.stripVN([d.title, d.docCode, d.version, fileOf(d)].join(' ')).toLowerCase().includes(q));
+  if (!p.docs.length) { $('#reg').innerHTML = '<div class="empty">Sổ dự án ' + esc(p.code) + ' chưa có tài liệu. Đặt tên ở tab Đặt tên mới, hoặc soát thư mục rồi đưa file đúng vào sổ.</div>'; return; }
+  if (!rows.length) { $('#reg').innerHTML = '<div class="empty">Không có tài liệu khớp “' + esc($('#q').value) + '”.</div>'; return; }
+  $('#reg').innerHTML = '<table class="stack"><thead><tr><th>Tên file hiện hành</th><th>Mã tài liệu</th><th>Phiên bản</th><th>Cấp</th><th>Cập nhật</th><th>Thao tác</th></tr></thead><tbody>' +
+    rows.map(d => '<tr data-id="' + d.id + '"><td><span class="mono">' + esc(fileOf(d)) + '</span><br><span class="sub" style="font-size:13px">' + esc(d.title) + '</span>' +
+      '<details class="h"><summary>Lịch sử ' + d.history.length + ' phiên bản</summary><ol>' + d.history.slice().reverse().map(h => '<li><b>' + esc(h.version) + '</b> · ' + esc(h.date) + (h.by ? ' · ' + esc(h.by) : '') + ' · ' + esc(h.reason) + (h.content ? ': ' + esc(h.content) : '') + '</li>').join('') + '</ol></details></td>' +
+      '<td class="n mono">' + esc(d.docCode || '—') + '</td><td class="n mono">' + esc(d.version) + '</td><td class="n">C' + d.level + '</td><td class="n">' + esc(d.updated) + '</td>' +
+      '<td><div style="display:flex;flex-wrap:wrap;gap:6px"><button class="btn g s" data-a="copy">Sao chép</button><button class="btn g s" data-a="minor">Sửa nhỏ</button><button class="btn g s" data-a="major">Sửa lớn</button><button class="btn g s" data-a="del" aria-label="Xóa khỏi sổ">Xóa</button></div></td></tr>').join('') + '</tbody></table>';
+}
+$('#q').addEventListener('input', renderReg);
+$('#reg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const p = proj(); const d = p.docs.find(x => x.id === b.closest('tr').dataset.id); if (!d) return;
+  if (b.dataset.a === 'copy') return copy(fileOf(d));
+  if (b.dataset.a === 'del') return openDlg('Xóa "' + d.title + '" khỏi sổ?', [], () => { p.docs = p.docs.filter(x => x !== d); persist(); renderAll(); toast('Đã xóa khỏi sổ (file trên máy không bị đụng tới)'); }, 'Xóa khỏi sổ');
+  const major = b.dataset.a === 'major'; const nv = H.bump(d.version, major);
+  openDlg((major ? 'Sửa lớn' : 'Sửa nhỏ') + ': ' + d.version + ' → ' + nv, [
+    {id: 'by', label: 'Người sửa', value: S.author || ''},
+    {id: 'reason', label: 'Lý do sửa đổi', req: true},
+    {id: 'content', label: 'Nội dung sửa đổi', area: true}
+  ], v => {
+    S.author = v.by; d.version = nv; d.updated = today();
+    d.history.push({version: nv, date: today(), by: v.by, reason: v.reason, content: v.content});
+    persist(); renderAll(); copy(fileOf(d));
+  }, 'Nâng lên ' + nv);
+});
+function csvOf(p) {
+  const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const head = ['STT', 'Mã tài liệu', 'Tên tài liệu', 'Tên file hiện hành', 'Phiên bản', 'Loại', 'Cấp độ mật', 'Ngày tạo', 'Ngày cập nhật', 'Lịch sử phiên bản'];
+  return '﻿' + [head.map(q).join(',')].concat(p.docs.map((d, i) => [i + 1, d.docCode, d.title, fileOf(d), d.version, (H.TYPES.find(t => t.k === d.type) || {}).name, 'C' + d.level, d.created, d.updated,
+    d.history.map(h => h.version + ' ' + h.date + (h.by ? ' ' + h.by : '') + ': ' + h.reason + (h.content ? ' - ' + h.content : '')).join(' | ')].map(q).join(','))).join('\r\n');
+}
+$('#csv').addEventListener('click', () => { const p = proj(); if (!p) return; save(p.code + '_DanhMucTaiLieu_' + today() + '.csv', csvOf(p)); });
+$('#backup').addEventListener('click', () => save('SoHoSo_' + today() + '.json', JSON.stringify({app: 'hoso-pm', v: 1, saved: new Date().toISOString(), projects: S.projects, author: S.author}, null, 1)));
+$('#restore').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); if (j.app !== 'hoso-pm' || !j.projects) throw new Error();
+    let n = 0;
+    for (const [k, p] of Object.entries(j.projects)) {
+      if (!S.projects[k]) { S.projects[k] = p; n++; continue; }
+      const have = new Set(S.projects[k].docs.map(d => d.id));
+      p.docs.forEach(d => { if (!have.has(d.id)) { S.projects[k].docs.push(d); n++; } else { const cur = S.projects[k].docs.find(x => x.id === d.id); if (H.verCmp(d.version, cur.version) > 0) Object.assign(cur, d); } });
+    }
+    if (!S.current) S.current = Object.keys(S.projects)[0] || null;
+    persist(); renderAll(); toast('Đã nhập sổ, thêm ' + n + ' mục');
+  } catch (err) { toast('File không phải sổ hồ sơ hợp lệ'); }
+});
+
+/* ---------- hộp thoại ---------- */
+let dlgCb = null;
+function openDlg(title, fields, cb, okText) {
+  dlgCb = cb;
+  $('#dlgForm').innerHTML = '<h2>' + esc(title) + '</h2>' + fields.map(f => '<label class="fld"><span>' + esc(f.label) + '</span>' + (f.area ? '<textarea name="' + f.id + '"></textarea>' : '<input type="text" name="' + f.id + '" value="' + esc(f.value || '') + '"' + (f.req ? ' required' : '') + ' autocomplete="off">') + '</label>').join('') +
+    '<div class="acts"><button class="btn" value="ok">' + esc(okText || 'Đồng ý') + '</button><button class="btn g" value="cancel" formnovalidate>Hủy</button></div>';
+  $('#dlg').showModal();
+  const first = $('#dlgForm input,#dlgForm textarea'); if (first) first.focus();
+}
+$('#dlg').addEventListener('close', () => {
+  if ($('#dlg').returnValue !== 'ok' || !dlgCb) return;
+  const v = {}; new FormData($('#dlgForm')).forEach((val, k) => v[k] = String(val).trim());
+  const cb = dlgCb; dlgCb = null; cb(v);
+});
+
+/* ---------- soát thư mục ---------- */
+let scan = null, filt = 'bad';
+async function readEntries(entry, path, out) {
+  if (entry.isFile) { await new Promise(ok => entry.file(f => { out.push({path: path + entry.name, size: f.size}); ok(); }, ok)); return; }
+  if (!entry.isDirectory) return;
+  const rd = entry.createReader(); let batch;
+  do { batch = await new Promise(ok => rd.readEntries(ok, () => ok([]))); for (const e of batch) await readEntries(e, path + entry.name + '/', out); } while (batch.length);
+}
+function useFiles(list, rootName) {
+  if (!list.length) return toast('Thư mục trống');
+  const code = H.codeFromFolder(rootName);
+  const p = S.projects[code] ? (S.current = code, S.projects[code]) : ensureProj(code, rootName.replace(/^[\s\d]+[.\-_)\s]+/, '') || rootName);
+  persist();
+  scan = H.scanTree(list, {code: p.code}); scan.rootName = rootName; filt = scan.stats.bad ? 'bad' : 'ok';
+  renderAll(); selectTab('t-scan');
+  toast('Đã đọc ' + list.length + ' file trong ' + rootName + ' · dự án ' + p.code);
+}
+function fromInput(files) {
+  const arr = [...files].map(f => ({path: f.webkitRelativePath || f.name, size: f.size}));
+  if (!arr.length) return;
+  useFiles(arr, arr[0].path.split('/')[0]);
+}
+$('#dirPick').addEventListener('change', e => { fromInput(e.target.files); e.target.value = ''; });
+$('#dirPick2').addEventListener('change', e => { fromInput(e.target.files); e.target.value = ''; });
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', async e => {
+  const items = [...(e.dataTransfer.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  const dir = items.find(i => i.isDirectory);
+  if (!dir) return toast('Hãy kéo cả thư mục dự án vào');
+  const out = []; await readEntries(dir, '', out); useFiles(out, dir.name);
+});
+function renderScan() {
+  if (!scan) { $('#scan').innerHTML = ''; return; }
+  const badFolders = scan.folders.filter(f => !f.ok);
+  let h = '<h2>Thư mục ' + esc(scan.rootName) + ' · dự án <span class="mono">' + esc(scan.code) + '</span></h2>' +
+    '<div class="stats"><div class="stat"><b class="ok">' + scan.stats.ok + '</b><span>file đúng quy ước</span></div><div class="stat"><b class="e">' + scan.stats.bad + '</b><span>file cần đổi tên</span></div><div class="stat"><b class="w">' + badFolders.length + '</b><span>thư mục thiếu C1_/C2_/C3_</span></div><div class="stat"><b>' + scan.multi.length + '</b><span>tài liệu có nhiều phiên bản cùng chỗ</span></div></div>' +
+    '<div class="chips"><button class="chip" data-f="bad" aria-pressed="' + (filt === 'bad') + '">File sai (' + scan.stats.bad + ')</button><button class="chip" data-f="ok" aria-pressed="' + (filt === 'ok') + '">File đúng (' + scan.stats.ok + ')</button><button class="chip" data-f="dir" aria-pressed="' + (filt === 'dir') + '">Thư mục (' + badFolders.length + ')</button><button class="chip" data-f="multi" aria-pressed="' + (filt === 'multi') + '">Nhiều phiên bản (' + scan.multi.length + ')</button></div>';
+  const rel = p => p.split('/').slice(1).join('/') || '(gốc)';
+  if (filt === 'bad') {
+    const rows = scan.files.filter(f => !f.ok);
+    h += rows.length ? '<div class="tools"><button class="btn" id="ps" type="button">Tải script đổi tên (Windows)</button><button class="btn g" id="sh" type="button">Tải script đổi tên (Mac)</button><span class="sub">Chỉ những dòng được tick. Sửa tên gợi ý ngay trong bảng nếu cần.</span></div>' +
+      '<div class="scroll"><table class="stack"><thead><tr><th><input type="checkbox" id="all" checked aria-label="Chọn tất cả"></th><th>Thư mục</th><th>Tên hiện tại</th><th>Lỗi</th><th>Tên đề xuất</th></tr></thead><tbody>' +
+      rows.slice(0, 1500).map((f, i) => '<tr><td><input type="checkbox" class="pick" data-i="' + scan.files.indexOf(f) + '" checked aria-label="Chọn"></td><td>' + esc(rel(f.dir)) + '</td><td><span class="mono">' + esc(f.name) + '</span></td><td class="e" style="font-size:14px">' + f.errs.map(esc).join('<br>') + '</td><td><input type="text" class="sug" data-i="' + scan.files.indexOf(f) + '" value="' + esc(f.suggest) + '" spellcheck="false"></td></tr>').join('') +
+      '</tbody></table></div>' + (rows.length > 1500 ? '<p class="sub">Đang hiện 1.500 / ' + rows.length + ' file.</p>' : '') : '<div class="empty">Tất cả file đều đúng quy ước.</div>';
+  } else if (filt === 'ok') {
+    const rows = scan.files.filter(f => f.ok);
+    h += rows.length ? '<div class="tools"><button class="btn" id="imp" type="button">Đưa ' + rows.length + ' file đúng vào sổ</button><span class="sub">Mỗi tài liệu lấy phiên bản cao nhất; tài liệu đã có trong sổ sẽ được cập nhật phiên bản.</span></div><div class="scroll"><table class="stack"><thead><tr><th>Thư mục</th><th>Tên file</th><th>Phiên bản</th></tr></thead><tbody>' +
+      rows.slice(0, 1500).map(f => '<tr><td>' + esc(rel(f.dir)) + '</td><td><span class="mono">' + esc(f.name) + '</span></td><td class="mono n">' + esc(f.parsed.version) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">Chưa có file nào đúng quy ước.</div>';
+  } else if (filt === 'dir') {
+    h += badFolders.length ? '<p class="sub">Theo QA-10-AP-09, tên thư mục bản mềm phải có chỉ thị cấp độ mật, ví dụ <span class="mono">C3_BangLuong</span>. Đổi tên thư mục bằng tay để không làm hỏng đường dẫn đang dùng.</p><div class="scroll"><table class="stack"><thead><tr><th>Thư mục</th><th>Vấn đề</th><th>Ví dụ đúng</th></tr></thead><tbody>' +
+      badFolders.map(f => '<tr><td><span class="mono">' + esc(rel(f.path)) + '</span></td><td class="w">' + esc(f.err) + '</td><td class="mono">C2_' + esc(H.toPascal(f.name.replace(/^c[123]_/i, '')) || f.name) + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">Mọi thư mục đều có tiền tố cấp độ mật.</div>';
+  } else {
+    h += scan.multi.length ? '<p class="sub">Các tài liệu dưới đây có nhiều phiên bản nằm chung một thư mục. Nên giữ bản mới nhất ở thư mục làm việc và chuyển bản cũ vào thư mục lưu trữ.</p><div class="scroll"><table class="stack"><thead><tr><th>Thư mục</th><th>Bản mới nhất</th><th>Bản cũ hơn</th></tr></thead><tbody>' +
+      scan.multi.map(g => '<tr><td>' + esc(rel(g[0].dir)) + '</td><td class="mono">' + esc(g[0].name) + '</td><td class="mono" style="font-size:13px">' + g.slice(1).map(x => esc(x.name)).join('<br>') + '</td></tr>').join('') + '</tbody></table></div>' : '<div class="empty">Không có tài liệu trùng nhiều phiên bản trong cùng thư mục.</div>';
+  }
+  $('#scan').innerHTML = h;
+}
+$('#scan').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (c) { filt = c.dataset.f; renderScan(); return; }
+  if (e.target.id === 'all') { document.querySelectorAll('.pick').forEach(x => x.checked = e.target.checked); return; }
+  if (e.target.id === 'ps' || e.target.id === 'sh') {
+    const items = [...document.querySelectorAll('.pick:checked')].map(x => { const f = scan.files[+x.dataset.i]; const to = document.querySelector('.sug[data-i="' + x.dataset.i + '"]').value.trim(); return {dir: f.dir.split('/').slice(1).join('/'), from: f.name, to}; }).filter(i => i.to && i.to !== i.from);
+    if (!items.length) return toast('Chưa chọn file nào');
+    const bad = items.filter(i => !H.checkName(i.to, {code: scan.code}).ok);
+    if (bad.length) return toast('Tên đề xuất chưa đúng quy ước: ' + bad[0].to);
+    const win = e.target.id === 'ps';
+    save(win ? 'doi-ten-' + scan.code + '.ps1' : 'doi-ten-' + scan.code + '.sh', (win ? '﻿' : '') + H.renameScript(items, win ? 'win' : 'mac'));
+    toast('Đặt file script vào thư mục ' + scan.rootName + ' rồi chạy');
+    return;
+  }
+  if (e.target.id === 'imp') {
+    const p = proj(); let add = 0, up = 0; const best = {};
+    scan.files.filter(f => f.ok).forEach(f => { const k = f.parsed.code + '|' + (f.parsed.typeCode || '') + '|' + f.parsed.title; if (!best[k] || H.verCmp(f.parsed.version, best[k].parsed.version) > 0) best[k] = f; });
+    Object.values(best).forEach(f => {
+      const pp = f.parsed; const t = H.TYPES.find(x => x.code === pp.typeCode) || H.TYPES[0];
+      const cur = p.docs.find(d => d.head === pp.code.toUpperCase() && (d.typeCode || null) === (pp.typeCode || null) && d.pascal === pp.title);
+      if (cur) { if (H.verCmp(pp.version, cur.version) > 0) { cur.history.push({version: pp.version, date: today(), by: '', reason: 'Cập nhật từ thư mục', content: f.path}); cur.version = pp.version; cur.updated = today(); up++; } return; }
+      const lvm = /(^|\/)C([123])_/.exec(f.dir);
+      p.docs.push({id: uid(), title: pp.title, pascal: pp.title, type: t.k, typeCode: pp.typeCode, typeFixed: !!t.fixed, head: pp.code.toUpperCase(), headIsProject: pp.code.toUpperCase() === p.code, docCode: '', parent: '', version: pp.version, ext: pp.ext, level: lvm ? +lvm[2] : (p.level || 2), created: today(), updated: today(), history: [{version: pp.version, date: today(), by: '', reason: 'Nhập từ thư mục', content: f.path}]});
+      add++;
+    });
+    persist(); renderAll(); toast('Đã thêm ' + add + ' và cập nhật ' + up + ' tài liệu trong sổ');
+  }
+});
+
+/* ---------- tab ---------- */
+function selectTab(id) {
+  document.querySelectorAll('[role=tab]').forEach(t => { const on = t.id === id; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $('#' + t.getAttribute('aria-controls')).hidden = !on; });
+}
+document.querySelector('.tabs').addEventListener('click', e => { const t = e.target.closest('[role=tab]'); if (t) selectTab(t.id); });
+document.querySelector('.tabs').addEventListener('keydown', e => {
+  const tabs = [...document.querySelectorAll('[role=tab]')]; const i = tabs.indexOf(document.activeElement); if (i < 0) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; n.focus(); selectTab(n.id); }
+});
+
+function renderAll() { renderProj(); renderNew(); renderReg(); renderScan(); }
+renderAll();
+}
+</script>
+</body>
+</html>
